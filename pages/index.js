@@ -20,7 +20,7 @@ const products = [
   { id: 5, name: 'Huile de Chébé', price: 1500, category: 'Cheveux', emoji: '✨', benefits: ['Limite la casse', 'Favorise la croissance', 'Action anti-chute', 'Aide à réparer les pointes fourchues'] },
   { id: 6, name: "Huile d'Argan", price: 1500, category: 'Cheveux & Peau Premium', emoji: '👑', benefits: ['Hydratation profonde', 'Nourrit la peau', 'Soin anti-âge', 'Renforce les follicules'] },
   { id: 7, name: 'Huile de Ricin', price: 2000, category: 'Cheveux & Cils', emoji: '💧', benefits: ['Régénère et nourrit', 'Aide à prévenir la chute', 'Renforce les ongles', 'Favorise la pousse des cils & sourcils'] },
-  { id: 8, name: 'Huile de Hachiche', price: 2000, category: 'Cheveux Secs', emoji: '🍃', benefits: ['Nourrit les cheveux secs', 'Renforce les follicules', 'Réduit les frisottis', 'Apporte de la brillance', 'Accélre la pousse de la barbe'] },
+  { id: 8, name: 'Huile de Hachiche', price: 1500, category: 'Cheveux Secs', emoji: '🍃', benefits: ['Nourrit les cheveux secs', 'Renforce les follicules', 'Réduit les frisottis', 'Apporte de la brillance'] },
   { id: 9, name: 'Huile de carotte', price: 2000, category: 'Bronzage & Vitalité', emoji: '🥕', benefits: ['Facilite le bronzage', 'Hydrate la peau', 'Redonne de la vitalité', 'Éclat naturel des cheveux'] },
 ];
 
@@ -37,11 +37,11 @@ const COD_ENABLED = true;
 // fee: null + feeRange: '3 000 à 5 000 F' = frais variables : le client voit la fourchette
 // et les frais exacts sont confirmés sur WhatsApp (ils ne sont pas ajoutés au total).
 const deliveryZones = [
-  { id: 'abobo', name: 'Abidjan - Abobo', fee: 2000 },
+  { id: 'abobo', name: 'Abidjan - Abobo', fee: 1500 },
   { id: 'adjame', name: 'Abidjan - Adjamé', fee: 1500 },
   { id: 'anyama', name: 'Abidjan - Anyama', fee: 2000 },
   { id: 'attecoube', name: 'Abidjan - Attécoubé', fee: 1000 },
-  { id: 'bingerville', name: 'Abidjan - Bingerville', fee: 2500 },
+  { id: 'bingerville', name: 'Abidjan - Bingerville', fee: 2000 },
   { id: 'cocody', name: 'Abidjan - Cocody', fee: 2000 },
   { id: 'koumassi', name: 'Abidjan - Koumassi', fee: 2000 },
   { id: 'marcory', name: 'Abidjan - Marcory', fee: 2000 },
@@ -68,6 +68,40 @@ const productTags = {
   8: ['Cheveux'],
   9: ['Peau', 'Corps'],
 };
+
+// Packs : items = numéros des huiles incluses (voir la liste products), price = prix du pack en FCFA
+const packs = [
+  {
+    id: 'pack-1',
+    name: 'Pack Pousse & Anti-Casse Ultime',
+    category: 'Cheveux',
+    items: [2, 5, 7],
+    compo: 'Fenugrec + Chébé + Ricin',
+    price: 4500,
+    tagline: 'Le combo pour aider à limiter la casse, favoriser la repousse des bords et la longueur de vos cheveux crépus ou frisés.',
+  },
+  {
+    id: 'pack-2',
+    name: 'Pack Teint Parfait & Éclat Corps',
+    category: 'Peau',
+    items: [3, 4],
+    compo: 'Nila bleu + Akpi',
+    price: 4000,
+    tagline: "L'alliance du Nila bleu, pour aider à unifier le teint et atténuer les taches, et de l'Akpi, pour nourrir et raffermir la peau du corps.",
+  },
+  {
+    id: 'pack-3',
+    name: 'Pack 100% Hydratation & Douceur',
+    category: 'Cheveux & Peau',
+    items: [1, 6, 9],
+    compo: 'Amande douce + Argan + Carotte',
+    price: 4000,
+    tagline: "Le kit complet pour hydrater le cuir chevelu, apporter de l'éclat au visage et garder une peau pleine de vitalité au quotidien.",
+  },
+];
+
+// Texte d'une ligne du panier (les packs affichent leur composition)
+const itemLabel = (i) => (i.detail ? `${i.name} (${i.detail})` : i.name);
 
 // Enlève les accents et met en minuscules (pour que "ricin" trouve "Ricin", "argan" trouve "Argan"...)
 const normalize = (text) =>
@@ -214,6 +248,19 @@ const css = `
   @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(37,211,102,0.5); } 70% { box-shadow: 0 0 0 16px rgba(37,211,102,0); } 100% { box-shadow: 0 0 0 0 rgba(37,211,102,0); } }
   .wa-float { position: fixed; right: 1rem; bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); z-index: 40; width: 58px; height: 58px; border-radius: 50%; background: #25D366; color: white; display: flex; align-items: center; justify-content: center; text-decoration: none; box-shadow: 0 8px 24px rgba(37,211,102,0.45); animation: pulse 2.5s infinite; transition: transform 0.2s; }
   .wa-float:hover { transform: scale(1.08); }
+
+  .packs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1.8rem 1.5rem; }
+  .pack-card { position: relative; background: linear-gradient(180deg, #ffffff, #fbf7ff); border: 2px solid var(--gold); border-radius: 1.25rem; padding: 1.7rem 1.3rem 1.3rem; box-shadow: 0 8px 26px rgba(59,26,120,0.12); display: flex; flex-direction: column; gap: 0.7rem; transition: transform 0.3s, box-shadow 0.3s; }
+  .pack-card:hover { transform: translateY(-6px); box-shadow: 0 18px 40px rgba(59,26,120,0.2); }
+  .pack-card h4 { font-family: 'Playfair Display', Georgia, serif; font-size: 1.3rem; color: var(--night); }
+  .pack-badge { position: absolute; top: -14px; right: 16px; background: var(--gold); color: var(--night); font-size: 0.75rem; font-weight: 700; padding: 0.35rem 0.85rem; border-radius: 999px; box-shadow: 0 4px 12px rgba(212,175,55,0.4); }
+  .pack-thumbs { display: flex; gap: 0.6rem; }
+  .pack-thumb { width: 72px; height: 72px; border-radius: 0.8rem; overflow: hidden; background: var(--lilac); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; }
+  .pack-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .pack-compo { font-weight: 600; font-size: 0.9rem; color: var(--violet); }
+  .pack-tagline { font-size: 0.88rem; color: #4b4260; line-height: 1.5; flex: 1; }
+  .pack-foot { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin-top: 0.3rem; }
+  .pack-old { display: block; text-decoration: line-through; color: #8b7fa3; font-size: 0.9rem; }
 
   @media (max-width: 600px) {
     .logo-sub { display: none; }
@@ -468,7 +515,7 @@ export default function Home() {
 
     const orderId = 'AYD-' + Date.now().toString(36).toUpperCase().slice(-6);
 
-    const lines = cart.map((i) => `• ${i.name} x${i.quantity} = ${formatF(i.price * i.quantity)}`);
+    const lines = cart.map((i) => `• ${itemLabel(i)} x${i.quantity} = ${formatF(i.price * i.quantity)}`);
 
     const message = [
       `🛍️ *Nouvelle commande ${BRAND}* (n° ${orderId})`,
@@ -506,7 +553,7 @@ export default function Home() {
             phone: customerInfo.phone,
             zone: zone.name,
             address: customerInfo.address,
-            items: cart.map((i) => `${i.name} x${i.quantity}`).join(', '),
+            items: cart.map((i) => `${itemLabel(i)} x${i.quantity}`).join(', '),
             subtotal: cartTotal,
             deliveryFee: deliveryFee !== null ? deliveryFee : zone.feeRange || 'à confirmer',
             total: amountNow,
@@ -588,6 +635,52 @@ export default function Home() {
 
       {/* Bandeau d'ouverture (compte à rebours + liste d'attente) */}
       <WaitlistBanner sheetUrl={SHEET_URL} whatsappNumber={WHATSAPP_NUMBER} />
+
+      {/* Packs */}
+      <section className="section" id="packs">
+        <div className="section-title">
+          <h3>Nos Packs</h3>
+          <div className="divider" />
+          <p>Associez plusieurs huiles et économisez sur votre commande.</p>
+        </div>
+        <div className="packs-grid">
+          {packs.map((pack) => {
+            const included = pack.items.map((id) => products.find((p) => p.id === id));
+            const value = included.reduce((sum, p) => sum + p.price, 0);
+            const saving = value - pack.price;
+            return (
+              <div className="pack-card" key={pack.id}>
+                {saving > 0 && <span className="pack-badge">Économie de {formatF(saving)}</span>}
+                <span className="tag">{pack.category}</span>
+                <h4>{pack.name}</h4>
+                <div className="pack-thumbs">
+                  {included.map((p) => (
+                    <div className="pack-thumb" key={p.id} title={p.name}>
+                      <ProductImage product={p} />
+                    </div>
+                  ))}
+                </div>
+                <p className="pack-compo">{pack.compo}</p>
+                <p className="pack-tagline">{pack.tagline}</p>
+                <div className="pack-foot">
+                  <div>
+                    {saving > 0 && <span className="pack-old">{formatF(value)}</span>}
+                    <span className="price">{formatF(pack.price)}</span>
+                  </div>
+                  {ordersOpen ? (
+                    <button className="btn btn-violet" style={{ padding: '0.6rem 1.2rem', fontSize: '0.9rem' }}
+                      onClick={() => addToCart({ id: pack.id, name: pack.name, price: pack.price, detail: pack.compo })}>
+                      + Panier
+                    </button>
+                  ) : (
+                    <button className="btn" disabled style={{ padding: '0.6rem 1.2rem', fontSize: '0.9rem' }}>Bientôt</button>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
 
       {/* Produits */}
       <main className="section" id="produits">
@@ -726,6 +819,7 @@ export default function Home() {
                   {cart.map((item) => (
                     <div key={item.id} style={{ borderBottom: '1px solid #eee6fb', paddingBottom: '1rem', marginBottom: '1rem' }}>
                       <h4 style={{ fontWeight: 600, fontSize: '0.95rem', color: '#1a0f2e' }}>{item.name}</h4>
+                      {item.detail && <p style={{ fontSize: '0.8rem', color: '#6b6080', marginTop: '0.15rem' }}>{item.detail}</p>}
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: '0.5rem' }}>
                         <button className="qty-btn" onClick={() => updateQuantity(item.id, item.quantity - 1)}>−</button>
                         <span style={{ padding: '0 0.5rem' }}>{item.quantity}</span>
@@ -841,7 +935,7 @@ export default function Home() {
       <footer className="footer">
         <img src="/logo-light.png" alt="AYD.Cosmetics" style={{ height: '90px', width: 'auto', display: 'block', margin: '0 auto 0.8rem' }} />
         <p>Soins capillaires &amp; soins de la peau par Aydan • COTE D'IVOIRE, Abidjan</p>
-        <p>aydancosmetics444@gmail.com • 0788348997</p>
+        <p>aydancosmetics444@gmail.com • 0152105101</p>
         <p>© {new Date().getFullYear()} {BRAND}. Tous droits réservés.</p>
       </footer>
     </>
