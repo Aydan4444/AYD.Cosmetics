@@ -246,8 +246,8 @@ const PREVIEW_CODE = 'ayd2026';
 
 // ---------- Bandeau « Ouverture » : compte à rebours + liste d'attente ----------
 // Date d'ouverture : 1er décembre 2026 à 00h00 (Abidjan = heure GMT). Mois : 0 = janvier ... 11 = décembre
-const LAUNCH_DATE = Date.UTC(2026, 11, 1, 0, 0, 0);
-const LAUNCH_LABEL = '1er décembre';
+const LAUNCH_DATE = Date.UTC(2026, 11, 15, 0, 0, 0);
+const LAUNCH_LABEL = '15 décembre';
 
 function getTimeLeft() {
   const diff = LAUNCH_DATE - Date.now();
