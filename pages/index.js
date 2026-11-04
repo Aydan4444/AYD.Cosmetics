@@ -20,7 +20,7 @@ const products = [
   { id: 5, name: 'Huile de Chébé', price: 1500, category: 'Cheveux', emoji: '✨', benefits: ['Limite la casse', 'Favorise la croissance', 'Action anti-chute', 'Aide à réparer les pointes fourchues'] },
   { id: 6, name: "Huile d'Argan", price: 1500, category: 'Cheveux & Peau Premium', emoji: '👑', benefits: ['Hydratation profonde', 'Nourrit la peau', 'Soin anti-âge', 'Renforce les follicules'] },
   { id: 7, name: 'Huile de Ricin', price: 2000, category: 'Cheveux & Cils', emoji: '💧', benefits: ['Régénère et nourrit', 'Aide à prévenir la chute', 'Renforce les ongles', 'Favorise la pousse des cils & sourcils'] },
-  { id: 8, name: 'Huile de Hachiche', price: 1500, category: 'Cheveux Secs', emoji: '🍃', benefits: ['Nourrit les cheveux secs', 'Renforce les follicules', 'Réduit les frisottis', 'Apporte de la brillance'] },
+  { id: 8, name: 'Huile de Hachiche', price: 2000, category: 'Cheveux Secs', emoji: '🍃', benefits: ['Nourrit les cheveux secs', 'Renforce les follicules', 'Réduit les frisottis', 'Apporte de la brillance', 'Accélre la pousse de la barbe'] },
   { id: 9, name: 'Huile de carotte', price: 2000, category: 'Bronzage & Vitalité', emoji: '🥕', benefits: ['Facilite le bronzage', 'Hydrate la peau', 'Redonne de la vitalité', 'Éclat naturel des cheveux'] },
 ];
 
@@ -37,11 +37,11 @@ const COD_ENABLED = true;
 // fee: null + feeRange: '3 000 à 5 000 F' = frais variables : le client voit la fourchette
 // et les frais exacts sont confirmés sur WhatsApp (ils ne sont pas ajoutés au total).
 const deliveryZones = [
-  { id: 'abobo', name: 'Abidjan - Abobo', fee: 1500 },
+  { id: 'abobo', name: 'Abidjan - Abobo', fee: 2000 },
   { id: 'adjame', name: 'Abidjan - Adjamé', fee: 1500 },
   { id: 'anyama', name: 'Abidjan - Anyama', fee: 2000 },
   { id: 'attecoube', name: 'Abidjan - Attécoubé', fee: 1000 },
-  { id: 'bingerville', name: 'Abidjan - Bingerville', fee: 2000 },
+  { id: 'bingerville', name: 'Abidjan - Bingerville', fee: 2500 },
   { id: 'cocody', name: 'Abidjan - Cocody', fee: 2000 },
   { id: 'koumassi', name: 'Abidjan - Koumassi', fee: 2000 },
   { id: 'marcory', name: 'Abidjan - Marcory', fee: 2000 },
