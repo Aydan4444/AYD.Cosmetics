@@ -50,7 +50,6 @@ const deliveryZones = [
   { id: 'songon', name: 'Abidjan - Songon', fee: 2500 },
   { id: 'treichville', name: 'Abidjan - Treichville', fee: 1500 },
   { id: 'yopougon', name: 'Abidjan - Yopougon', fee: 1500 },
-  { id: 'bassam', name: 'Abidjan - Bassam', fee: 2500 },
   { id: 'autre', name: 'Autre ville (hors Abidjan)', fee: null, feeRange: '3 000 à 5 000 F' },
 ];
 
