@@ -22,6 +22,10 @@ const products = [
   { id: 7, name: 'Huile de Ricin', price: 2000, category: 'Cheveux & Cils', emoji: '💧', benefits: ['Régénère et nourrit', 'Aide à prévenir la chute', 'Renforce les ongles', 'Favorise la pousse des cils & sourcils'] },
   { id: 8, name: 'Huile de Hachiche', price: 1500, category: 'Cheveux Secs', emoji: '🍃', benefits: ['Nourrit les cheveux secs', 'Renforce les follicules', 'Réduit les frisottis', 'Apporte de la brillance'] },
   { id: 9, name: 'Huile de carotte', price: 2000, category: 'Bronzage & Vitalité', emoji: '🥕', benefits: ['Facilite le bronzage', 'Hydrate la peau', 'Redonne de la vitalité', 'Éclat naturel des cheveux'] },
+  { id: 10, name: 'Vaseline Blueseal 100 ml', price: 1200, category: 'Peau & Lèvres', emoji: '🧴', benefits: ['Aide à réparer les peaux et lèvres sèches', 'Contribue à hydrater les cheveux', 'Format pratique de 100 ml'] },
+  { id: 11, name: 'Gel douche Sivoderm Abricot 250 ml', price: 700, category: 'Corps & Visage', emoji: '🧴', benefits: ['Nettoie et purifie la peau', 'Exfolie grâce au noyau d\'abricot', 'Apporte douceur et éclat, visage et corps'] },
+  { id: 12, name: 'Shampooing anti-pelliculaire Sivoderm 250 ml', price: 1000, category: 'Cheveux & Cuir chevelu', emoji: '🧴', benefits: ['Nettoie en douceur cheveux et cuir chevelu', 'Apporte brillance et souplesse', 'Version anti-pelliculaire'] },
+  { id: 13, name: 'Lait Clairmen pour homme', price: 1700, category: 'Peau Homme', emoji: '🧴', benefits: ['Hydrate et protège la peau', 'Harmonise le teint et atténue les taches', 'Non gras, absorption rapide'] },
 ];
 
 const paymentMethods = {
@@ -67,6 +71,10 @@ const productTags = {
   7: ['Cheveux'],
   8: ['Cheveux'],
   9: ['Peau', 'Corps'],
+  10: ['Peau', 'Cheveux'],
+  11: ['Corps', 'Peau'],
+  12: ['Cheveux'],
+  13: ['Peau', 'Corps'],
 };
 
 // Packs : items = numéros des huiles incluses (voir la liste products), price = prix du pack en FCFA
@@ -292,7 +300,7 @@ function ProductImage({ product }) {
 const PREVIEW_CODE = 'ayd2026';
 
 // ---------- Bandeau « Ouverture » : compte à rebours + liste d'attente ----------
-// Date d'ouverture : 1er décembre 2026 à 00h00 (Abidjan = heure GMT). Mois : 0 = janvier ... 11 = décembre
+// Date d'ouverture : 15 décembre 2026 à 00h00 (Abidjan = heure GMT). Mois : 0 = janvier ... 11 = décembre
 const LAUNCH_DATE = Date.UTC(2026, 11, 15, 0, 0, 0);
 const LAUNCH_LABEL = '15 décembre';
 
@@ -444,7 +452,7 @@ export default function Home() {
   }, []);
 
   const filtered = products.filter((p) => {
-    const matchFilter = activeFilter === 'Tous' || productTags[p.id].includes(activeFilter);
+    const matchFilter = activeFilter === 'Tous' || (productTags[p.id] || []).includes(activeFilter);
     const text = normalize([p.name, p.category, ...p.benefits].join(' '));
     const matchSearch = text.includes(normalize(searchTerm.trim()));
     return matchFilter && matchSearch;
@@ -576,7 +584,7 @@ export default function Home() {
     <>
       <Head>
         <title>{BRAND} | Soins capillaires et de la peau naturels</title>
-        <meta name="description" content={`${BRAND}, spécialisé dans les soins capillaires et de la peau. Huiles pures et naturelles pour vos cheveux et votre peau.`} />
+        <meta name="description" content={`${BRAND}, spécialisé dans les soins capillaires et de la peau. Huiles naturelles et soins pour vos cheveux et votre peau.`} />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <link rel="icon" href="/favicon.png" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -606,14 +614,14 @@ export default function Home() {
       <section className="hero" id="top">
         <div className="hero-inner">
           <img className="hero-logo fade-up" src="/logo-light.png" alt="AYD.Cosmetics" />
-          <span className="eyebrow fade-up">100% naturel</span>
+          <span className="eyebrow fade-up">Cheveux &amp; peau</span>
           <h2 className="fade-up delay-1">
             Sublimez vos cheveux et votre peau, <em>naturellement</em>
           </h2>
           <p className="fade-up delay-2">
-            {BRAND} vous propose des huiles pures et naturelles, spécialisées dans les soins capillaires et de la peau.
+            {BRAND} vous propose des huiles naturelles et une sélection de soins pour vos cheveux et votre peau.
           </p>
-          <a href="#produits" className="btn btn-gold fade-up delay-3">Découvrir nos huiles</a>
+          <a href="#produits" className="btn btn-gold fade-up delay-3">Découvrir nos produits</a>
         </div>
       </section>
 
@@ -621,7 +629,7 @@ export default function Home() {
       <div className="trust">
         <div className="trust-item">
           <div className="trust-icon"><Leaf size={22} /></div>
-          <div><strong>Pur &amp; naturel</strong><span>Huiles sélectionnées avec soin</span></div>
+          <div><strong>Huiles naturelles</strong><span>Et soins sélectionnés avec soin</span></div>
         </div>
         <div className="trust-item">
           <div className="trust-icon"><Smartphone size={22} /></div>
@@ -685,13 +693,13 @@ export default function Home() {
       {/* Produits */}
       <main className="section" id="produits">
         <div className="section-title">
-          <h3>Nos Huiles</h3>
+          <h3>Nos Produits</h3>
           <div className="divider" />
-          <p>Chaque huile répond à un besoin précis pour vos cheveux et votre peau, cliquez sur le bouton WhatsApp si vous avez des préoccupations.</p>
+          <p>Huiles naturelles et soins pour vos cheveux et votre peau. Cliquez sur le bouton WhatsApp si vous avez des préoccupations.</p>
         </div>
         {!ordersOpen && (
           <p style={{ textAlign: 'center', maxWidth: '560px', margin: '-1rem auto 2rem', background: '#f5effe', color: '#5b21b6', padding: '0.8rem 1rem', borderRadius: '0.8rem', fontSize: '0.92rem', fontWeight: 600 }}>
-            🔒 Les commandes ouvrent le {LAUNCH_LABEL}. Découvrez dès maintenant nos huiles !
+            🔒 Les commandes ouvrent le {LAUNCH_LABEL}. Découvrez dès maintenant nos produits !
           </p>
         )}
         <div className="toolbar">
@@ -699,7 +707,7 @@ export default function Home() {
             <Search size={18} />
             <input
               type="search"
-              placeholder="Rechercher une huile (ricin, argan, chute...)"
+              placeholder="Rechercher un produit (ricin, shampooing, chute...)"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
@@ -744,7 +752,7 @@ export default function Home() {
         </div>
         {filtered.length === 0 && (
           <div className="empty">
-            <p>Aucune huile ne correspond à votre recherche.</p>
+            <p>Aucun produit ne correspond à votre recherche.</p>
             <button className="btn btn-violet" onClick={() => { setSearchTerm(''); setActiveFilter('Tous'); }}>
               Voir tous les produits
             </button>
@@ -762,7 +770,7 @@ export default function Home() {
           <div className="step">
             <div className="step-num">1</div>
             <h4>Choisissez</h4>
-            <p>Ajoutez vos huiles préférées au panier.</p>
+            <p>Ajoutez vos produits préférés au panier.</p>
           </div>
           <div className="step">
             <div className="step-num">2</div>
