@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import Head from 'next/head';
 import { ShoppingCart, X, Leaf, Truck, Smartphone, MessageCircle, Search } from 'lucide-react';
+import { MotionStyles, useMotion } from '../components/motion';
 
 // ⚠️ Numéro WhatsApp qui reçoit les commandes (indicatif 225 + numéro, sans + ni espaces)
 const WHATSAPP_NUMBER = '2250788348997';
@@ -438,6 +439,7 @@ function WaitlistBanner({ sheetUrl = '', whatsappNumber = '' }) {
 }
 
 export default function Home() {
+    useMotion();
   const [cart, setCart] = useState([]);
   const [loaded, setLoaded] = useState(false);
   const [showCart, setShowCart] = useState(false);
@@ -601,6 +603,7 @@ export default function Home() {
       </Head>
 
       <style>{css}</style>
+            <MotionStyles />
 
       {/* Header */}
       <header className="header">
