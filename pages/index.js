@@ -25,11 +25,11 @@ const products = [
   { id: 10, name: 'Vaseline Blueseal 100 ml', price: 1200, category: 'Peau & Lèvres', emoji: '🧴', benefits: ['Aide à réparer les peaux et lèvres sèches', 'Contribue à hydrater les cheveux', 'Format pratique de 100 ml'] },
   { id: 11, name: 'Gel douche Sivoderm Abricot 250 ml', price: 700, category: 'Corps & Visage', emoji: '🧴', benefits: ['Nettoie et purifie la peau', 'Exfolie grâce au noyau d\'abricot', 'Apporte douceur et éclat, visage et corps'] },
   { id: 12, name: 'Shampooing anti-pelliculaire Sivoderm 250 ml', price: 1000, category: 'Cheveux & Cuir chevelu', emoji: '🧴', benefits: ['Nettoie en douceur cheveux et cuir chevelu', 'Apporte brillance et souplesse', 'Version anti-pelliculaire'] },
-  { id: 13, name: 'Lait Clairmen pour homme', price: 1700, category: 'Peau Homme', emoji: '🧴', benefits: ['Hydrate et protège la peau', 'Harmonise le teint et atténue les taches', 'Non gras, absorption rapide'] },
+  { id: 13, name: 'Lait Clairmen pour homme', price: 1500, category: 'Peau Homme', emoji: '🧴', benefits: ['Hydrate et protège la peau', 'Harmonise le teint et atténue les taches', 'Non gras, absorption rapide'] },
   { id: 14, name: 'Gel douche Clairmen pour homme 500 ml', price: 1000, category: 'Peau Homme', emoji: '🚿', benefits: ['Agit sur l\'éclat de la peau des hommes', 'Cible le teint terne et les irrégularités', 'Hydrate intensément la peau'] },
   { id: 15, name: 'Daybyday Men 3 en 1 500 ml', price: 1000, category: 'Corps, Visage & Cheveux', emoji: '🧼', benefits: ['Nettoie corps, visage et cheveux en un seul geste', 'Parfum tonifiant et masculin, fraîcheur instantanée', 'Hydrate et laisse une fraîcheur longue durée', 'Protège et revitalise peau et cheveux'] },
-  { id: 16, name: 'Daybyday lait hydratant Aloe Vera 500 ml', price: 1500, category: 'Peau & Corps', emoji: '🌵', benefits: ['Assouplit, nourrit et apaise les peaux sèches', 'Texture non collante et non grasse, pénétration rapide', 'Peau soyeuse et confortable', 'Convient à toute la famille'] },
-  { id: 17, name: 'Daybyday lait hydratant Amande douce 500 ml', price: 1500, category: 'Peau & Corps', emoji: '🥛', benefits: ['Nourrit et assouplit la peau', 'Apaise les tiraillements', 'Protège du dessèchement cutané'] },
+  { id: 16, name: 'Daybyday lait hydratant Aloe Vera 500 ml', price: 700, category: 'Peau & Corps', emoji: '🌵', benefits: ['Assouplit, nourrit et apaise les peaux sèches', 'Texture non collante et non grasse, pénétration rapide', 'Peau soyeuse et confortable', 'Convient à toute la famille'] },
+  { id: 17, name: 'Daybyday lait hydratant Amande douce 500 ml', price: 700, category: 'Peau & Corps', emoji: '🥛', benefits: ['Nourrit et assouplit la peau', 'Apaise les tiraillements', 'Protège du dessèchement cutané'] },
 ];
 
 const paymentMethods = {
@@ -45,16 +45,16 @@ const COD_ENABLED = true;
 // fee: null + feeRange: '3 000 à 5 000 F' = frais variables : le client voit la fourchette
 // et les frais exacts sont confirmés sur WhatsApp (ils ne sont pas ajoutés au total).
 const deliveryZones = [
-  { id: 'abobo', name: 'Abidjan - Abobo', fee: 1500 },
+  { id: 'abobo', name: 'Abidjan - Abobo', fee: 2000 },
   { id: 'adjame', name: 'Abidjan - Adjamé', fee: 1500 },
-  { id: 'anyama', name: 'Abidjan - Anyama', fee: 2000 },
+  { id: 'anyama', name: 'Abidjan - Anyama', fee: 2500 },
   { id: 'attecoube', name: 'Abidjan - Attécoubé', fee: 1500 },
-  { id: 'bingerville', name: 'Abidjan - Bingerville', fee: 2000 },
+  { id: 'bingerville', name: 'Abidjan - Bingerville', fee: 2500 },
   { id: 'cocody', name: 'Abidjan - Cocody', fee: 2000 },
   { id: 'koumassi', name: 'Abidjan - Koumassi', fee: 2000 },
   { id: 'marcory', name: 'Abidjan - Marcory', fee: 2000 },
   { id: 'plateau', name: 'Abidjan - Plateau', fee: 1500 },
-  { id: 'port-bouet', name: 'Abidjan - Port-Bouët', fee: 2000 },
+  { id: 'port-bouet', name: 'Abidjan - Port-Bouët', fee: 2500 },
   { id: 'songon', name: 'Abidjan - Songon', fee: 2500 },
   { id: 'treichville', name: 'Abidjan - Treichville', fee: 1500 },
   { id: 'yopougon', name: 'Abidjan - Yopougon', fee: 1500 },
