@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import Head from 'next/head';
+import Script from 'next/script';
 import { ShoppingCart, X, Leaf, Truck, Smartphone, MessageCircle, Search } from 'lucide-react';
 import { MotionStyles, useMotion } from '../components/motion';
 
@@ -17,20 +18,20 @@ const products = [
   { id: 1, name: "Huile d'amande douce", price: 1500, category: 'Cheveux & Cuir chevelu', emoji: '🌰', benefits: ['Hydrate le cuir chevelu', 'Aide à stimuler la repousse', 'Contribue à atténuer les cernes', 'Soin de la peau'] },
   { id: 2, name: 'Huile de fenugrec', price: 1500, category: 'Cheveux & Corps', emoji: '🌿', benefits: ['Aide à limiter la chute', 'Favorise la croissance', 'Renforce et hydrate', 'Soin de la peau'] },
   { id: 3, name: 'Huile de nila bleu', price: 2500, category: 'Anti-taches & Peau', emoji: '💙', benefits: ['Aide à unifier le teint', 'Contribue à réduire les taches', 'Aide à atténuer les cicatrices', 'Nourrit les cheveux'] },
-  { id: 4, name: 'Huile Akpi', price: 2000, category: 'Corps & Peau', emoji: '🌱', benefits: ['Aide à raffermir la peau', 'Contribue à réduire les ridules', 'Améliore la texture', 'Idéale pour le massage'] },
-  { id: 5, name: 'Huile de Chébé', price: 1500, category: 'Cheveux', emoji: '✨', benefits: ['Limite la casse', 'Favorise la croissance', 'Action anti-chute', 'Aide à réparer les pointes fourchues'] },
-  { id: 6, name: "Huile d'Argan", price: 1500, category: 'Cheveux & Peau Premium', emoji: '👑', benefits: ['Hydratation profonde', 'Nourrit la peau', 'Soin anti-âge', 'Renforce les follicules'] },
-  { id: 7, name: 'Huile de Ricin', price: 2000, category: 'Cheveux & Cils', emoji: '💧', benefits: ['Régénère et nourrit', 'Aide à prévenir la chute', 'Renforce les ongles', 'Favorise la pousse des cils & sourcils'] },
-  { id: 8, name: 'Huile de Hachiche', price: 1500, category: 'Cheveux Secs', emoji: '🍃', benefits: ['Nourrit les cheveux secs', 'Renforce les follicules', 'Réduit les frisottis', 'Apporte de la brillance'] },
+  { id: 4, name: "Huile d'akpi", price: 2000, category: 'Corps & Peau', emoji: '🌱', benefits: ['Aide à raffermir la peau', 'Contribue à réduire les ridules', 'Améliore la texture', 'Idéale pour le massage'] },
+  { id: 5, name: 'Huile de chébé', price: 1500, category: 'Cheveux', emoji: '✨', benefits: ['Limite la casse', 'Favorise la croissance', 'Action anti-chute', 'Aide à réparer les pointes fourchues'] },
+  { id: 6, name: "Huile d'argan", price: 1500, category: 'Cheveux & Peau Premium', emoji: '👑', benefits: ['Hydratation profonde', 'Nourrit la peau', 'Soin anti-âge', 'Renforce les follicules'] },
+  { id: 7, name: 'Huile de ricin', price: 2000, category: 'Cheveux & Cils', emoji: '💧', benefits: ['Régénère et nourrit', 'Aide à prévenir la chute', 'Renforce les ongles', 'Favorise la pousse des cils & sourcils'] },
+  { id: 8, name: 'Huile de hachiche', price: 1500, category: 'Cheveux Secs', emoji: '🍃', benefits: ['Nourrit les cheveux secs', 'Renforce les follicules', 'Réduit les frisottis', 'Apporte de la brillance'] },
   { id: 9, name: 'Huile de carotte', price: 2000, category: 'Bronzage & Vitalité', emoji: '🥕', benefits: ['Facilite le bronzage', 'Hydrate la peau', 'Redonne de la vitalité', 'Éclat naturel des cheveux'] },
   { id: 10, name: 'Vaseline Blueseal 100 ml', price: 1200, category: 'Peau & Lèvres', emoji: '🧴', benefits: ['Aide à réparer les peaux et lèvres sèches', 'Contribue à hydrater les cheveux', 'Format pratique de 100 ml'] },
-  { id: 11, name: 'Gel douche Sivoderm Abricot 250 ml', price: 700, category: 'Corps & Visage', emoji: '🧴', benefits: ['Nettoie et purifie la peau', 'Exfolie grâce au noyau d\'abricot', 'Apporte douceur et éclat, visage et corps'] },
+  { id: 11, name: 'Gel douche Sivoderm abricot 250 ml', price: 700, category: 'Corps & Visage', emoji: '🧴', benefits: ['Nettoie et purifie la peau', 'Exfolie grâce au noyau d\'abricot', 'Apporte douceur et éclat, visage et corps'] },
   { id: 12, name: 'Shampooing anti-pelliculaire Sivoderm 250 ml', price: 1000, category: 'Cheveux & Cuir chevelu', emoji: '🧴', benefits: ['Nettoie en douceur cheveux et cuir chevelu', 'Apporte brillance et souplesse', 'Version anti-pelliculaire'] },
   { id: 13, name: 'Lait Clairmen pour homme', price: 1500, category: 'Peau Homme', emoji: '🧴', benefits: ['Hydrate et protège la peau', 'Harmonise le teint et atténue les taches', 'Non gras, absorption rapide'] },
   { id: 14, name: 'Gel douche Clairmen pour homme 500 ml', price: 1000, category: 'Peau Homme', emoji: '🚿', benefits: ['Agit sur l\'éclat de la peau des hommes', 'Cible le teint terne et les irrégularités', 'Hydrate intensément la peau'] },
   { id: 15, name: 'Daybyday Men 3 en 1 500 ml', price: 1000, category: 'Corps, Visage & Cheveux', emoji: '🧼', benefits: ['Nettoie corps, visage et cheveux en un seul geste', 'Parfum tonifiant et masculin, fraîcheur instantanée', 'Hydrate et laisse une fraîcheur longue durée', 'Protège et revitalise peau et cheveux'] },
-  { id: 16, name: 'Daybyday lait hydratant Aloe Vera 500 ml', price: 700, category: 'Peau & Corps', emoji: '🌵', benefits: ['Assouplit, nourrit et apaise les peaux sèches', 'Texture non collante et non grasse, pénétration rapide', 'Peau soyeuse et confortable', 'Convient à toute la famille'] },
-  { id: 17, name: 'Daybyday lait hydratant Amande douce 500 ml', price: 700, category: 'Peau & Corps', emoji: '🥛', benefits: ['Nourrit et assouplit la peau', 'Apaise les tiraillements', 'Protège du dessèchement cutané'] },
+  { id: 16, name: 'Daybyday lait hydratant aloe vera 500 ml', price: 700, category: 'Peau & Corps', emoji: '🌵', benefits: ['Assouplit, nourrit et apaise les peaux sèches', 'Texture non collante et non grasse, pénétration rapide', 'Peau soyeuse et confortable', 'Convient à toute la famille'] },
+  { id: 17, name: 'Daybyday lait hydratant amande douce 500 ml', price: 700, category: 'Peau & Corps', emoji: '🥛', benefits: ['Nourrit et assouplit la peau', 'Apaise les tiraillements', 'Protège du dessèchement cutané'] },
 ];
 
 const paymentMethods = {
@@ -93,7 +94,7 @@ const packs = [
     name: 'Pack Pousse & Anti-Casse Ultime',
     category: 'Cheveux',
     items: [2, 5, 7],
-    compo: 'Fenugrec + Chébé + Ricin',
+    compo: 'Fenugrec + chébé + ricin',
     price: 4500,
     tagline: 'Le combo pour aider à limiter la casse, favoriser la repousse des bords et la longueur de vos cheveux crépus ou frisés.',
   },
@@ -102,16 +103,16 @@ const packs = [
     name: 'Pack Teint Parfait & Éclat Corps',
     category: 'Peau',
     items: [3, 4],
-    compo: 'Nila bleu + Akpi',
+    compo: 'Nila bleu + akpi',
     price: 4000,
-    tagline: "L'alliance du Nila bleu, pour aider à unifier le teint et atténuer les taches, et de l'Akpi, pour nourrir et raffermir la peau du corps.",
+    tagline: "L'alliance du nila bleu, pour aider à unifier le teint et atténuer les taches, et de l'akpi, pour nourrir et raffermir la peau du corps.",
   },
   {
     id: 'pack-3',
     name: 'Pack 100% Hydratation & Douceur',
     category: 'Cheveux & Peau',
     items: [1, 6, 9],
-    compo: 'Amande douce + Argan + Carotte',
+    compo: 'Amande douce + argan + carotte',
     price: 4000,
     tagline: "Le kit complet pour hydrater le cuir chevelu, apporter de l'éclat au visage et garder une peau pleine de vitalité au quotidien.",
   },
@@ -142,35 +143,49 @@ const css = `
   }
   h1, h2, h3, .serif { font-family: 'Playfair Display', Georgia, serif; }
 
+  /* Lenis (défilement fluide) : réglages recommandés */
+  html.lenis, html.lenis body { height: auto; }
+  .lenis.lenis-smooth { scroll-behavior: auto !important; }
+  .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+  .lenis.lenis-stopped { overflow: hidden; }
+
+  /* Les ancres ne passent pas sous l'en-tête fixe */
+  #top, #packs, #produits, #commander { scroll-margin-top: 76px; }
+
   @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
   @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
   @keyframes pop { 0% { transform: scale(1); } 50% { transform: scale(1.3); } 100% { transform: scale(1); } }
 
-  .fade-up { animation: fadeUp 0.8s ease both; }
-  .delay-1 { animation-delay: 0.15s; }
-  .delay-2 { animation-delay: 0.3s; }
-  .delay-3 { animation-delay: 0.45s; }
-
+  /* ---------- En-tête fixe (fond opaque : rien ne transparaît dessous) ---------- */
   .header {
     position: sticky; top: 0; z-index: 50;
-    background: rgba(26, 15, 46, 0.92);
-    backdrop-filter: blur(10px);
+    background: rgba(26, 15, 46, 0.98);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
     border-bottom: 1px solid rgba(212, 175, 55, 0.25);
   }
-  .header-inner { max-width: 1200px; margin: 0 auto; padding: 0.9rem 1rem; display: flex; align-items: center; justify-content: space-between; }
-  .logo { display: flex; align-items: center; gap: 0.9rem; text-decoration: none; }
+  .header-inner { max-width: 1200px; margin: 0 auto; padding: 0.9rem 1rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  .logo { display: flex; align-items: center; gap: 0.9rem; text-decoration: none; min-width: 0; }
   .logo-img { height: 56px; width: auto; display: block; }
   .hero-logo { height: 130px; width: auto; display: block; margin: 0 auto 1.2rem; }
   .logo-name { font-size: 1.5rem; font-weight: 700; color: white; letter-spacing: 0.02em; }
   .logo-name span { color: var(--gold); }
   .logo-sub { font-size: 0.65rem; color: #c9a8e0; letter-spacing: 0.18em; text-transform: uppercase; }
-  .cart-btn { position: relative; background: none; border: none; color: white; cursor: pointer; padding: 0.5rem; }
+
+  .nav { display: flex; align-items: center; gap: 1.6rem; margin-left: auto; }
+  .nav a { position: relative; color: #e9d8fd; text-decoration: none; font-weight: 600; font-size: 0.95rem; padding: 0.4rem 0.1rem; transition: color 0.2s; }
+  .nav a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--gold); transform: scaleX(0); transform-origin: left; transition: transform 0.25s ease; }
+  .nav a:hover { color: var(--gold); }
+  .nav a:hover::after { transform: scaleX(1); }
+
+  .cart-btn { position: relative; background: none; border: none; color: white; cursor: pointer; padding: 0.5rem; flex-shrink: 0; }
   .cart-badge {
     position: absolute; top: 0; right: 0; background: var(--gold); color: var(--night);
     font-size: 0.7rem; font-weight: 700; border-radius: 50%; width: 20px; height: 20px;
     display: flex; align-items: center; justify-content: center; animation: pop 0.3s ease;
   }
 
+  /* ---------- Hero : visible immédiatement (aucun opacity: 0 au départ) ---------- */
   .hero {
     position: relative; overflow: hidden; color: white; text-align: center;
     padding: 5rem 1.25rem 6rem;
@@ -178,17 +193,15 @@ const css = `
                 radial-gradient(circle at 85% 80%, #a855f7 0%, transparent 40%),
                 linear-gradient(135deg, #1a0f2e 0%, #3b1a78 100%);
   }
-  .hero::before, .hero::after {
-    content: ''; position: absolute; border-radius: 50%; background: rgba(212, 175, 55, 0.12);
-    animation: float 7s ease-in-out infinite;
-  }
-  .hero::before { width: 220px; height: 220px; top: -60px; right: 8%; }
-  .hero::after { width: 140px; height: 140px; bottom: -40px; left: 6%; animation-delay: 1.5s; }
-  .hero-inner { position: relative; z-index: 1; max-width: 780px; margin: 0 auto; }
-  .eyebrow { display: inline-block; font-size: 0.75rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--gold); border: 1px solid rgba(212,175,55,0.5); padding: 0.4rem 1rem; border-radius: 999px; margin-bottom: 1.5rem; }
-  .hero h2 { font-size: clamp(2rem, 6vw, 3.5rem); line-height: 1.15; margin-bottom: 1.25rem; }
+  .hero-orbs { position: absolute; inset: 0; pointer-events: none; }
+  .hero-orb { position: absolute; border-radius: 50%; background: rgba(212, 175, 55, 0.12); animation: float 7s ease-in-out infinite; }
+  .hero-orb.o1 { width: 220px; height: 220px; top: -60px; right: 8%; }
+  .hero-orb.o2 { width: 140px; height: 140px; bottom: -40px; left: 6%; animation-delay: 1.5s; }
+  .hero-inner { position: relative; z-index: 1; max-width: 780px; margin: 0 auto; opacity: 1; }
+  .eyebrow { display: inline-block; font-size: 0.75rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--gold); border: 1px solid rgba(212,175,55,0.5); padding: 0.4rem 1rem; border-radius: 999px; margin-bottom: 1.5rem; opacity: 1; }
+  .hero h2 { font-size: clamp(2rem, 6vw, 3.5rem); line-height: 1.15; margin-bottom: 1.25rem; opacity: 1; }
   .hero h2 em { color: var(--gold); font-style: italic; }
-  .hero p { font-size: clamp(1rem, 2.5vw, 1.2rem); color: #e9d8fd; margin-bottom: 2rem; line-height: 1.6; }
+  .hero p { font-size: clamp(1rem, 2.5vw, 1.2rem); color: #e9d8fd; margin-bottom: 2rem; line-height: 1.6; opacity: 1; }
 
   .btn { display: inline-block; padding: 0.85rem 1.8rem; border-radius: 999px; font-weight: 600; font-size: 1rem; border: none; cursor: pointer; text-decoration: none; transition: transform 0.2s, box-shadow 0.2s, background 0.2s; }
   .btn:hover { transform: translateY(-2px); }
@@ -211,19 +224,22 @@ const css = `
   .section-title p { color: #6b6080; margin-top: 0.5rem; }
   .divider { width: 60px; height: 3px; background: var(--gold); margin: 0.9rem auto 0; border-radius: 3px; }
 
+  /* ---------- Cartes produits ---------- */
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.5rem; }
-  .card { background: white; border-radius: 1.25rem; overflow: hidden; box-shadow: 0 4px 16px rgba(59,26,120,0.08); transition: transform 0.3s, box-shadow 0.3s; animation: fadeUp 0.7s ease both; display: flex; flex-direction: column; }
+  .card { background: white; border-radius: 1.25rem; overflow: hidden; box-shadow: 0 4px 16px rgba(59,26,120,0.08); transition: transform 0.3s, box-shadow 0.3s; display: flex; flex-direction: column; }
   .card:hover { transform: translateY(-6px); box-shadow: 0 18px 40px rgba(59,26,120,0.18); }
-  .card-visual img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .card-visual { height: 200px; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 3.5rem; background: linear-gradient(135deg, #ede1ff, #f9f3ff); transition: transform 0.4s; }
-  .card:hover .card-visual { transform: scale(1.06); }
+  /* Image entière (jamais coupée) avec un peu d'espace autour */
+  .card-visual { height: 220px; padding: 16px; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 3.5rem; background: linear-gradient(135deg, #ede1ff, #f9f3ff); }
+  .card-visual img { width: 100%; height: 100%; object-fit: contain; display: block; transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .card:hover .card-visual img { transform: scale(1.06); }
   .card-body { padding: 1.1rem 1.25rem 1.25rem; display: flex; flex-direction: column; flex: 1; }
   .tag { align-self: flex-start; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.05em; color: var(--violet); background: var(--lilac); padding: 0.25rem 0.7rem; border-radius: 999px; margin-bottom: 0.7rem; }
-  .card h4 { font-family: 'Playfair Display', Georgia, serif; font-size: 1.2rem; color: var(--night); margin-bottom: 0.6rem; }
+  .card h4 { font-family: 'Playfair Display', Georgia, serif; font-size: 1.2rem; line-height: 1.3; color: var(--night); margin-bottom: 0.6rem; }
   .card ul { list-style: none; font-size: 0.88rem; color: #4b4260; margin-bottom: 1.1rem; flex: 1; }
   .card li { margin-bottom: 0.3rem; padding-left: 1.2rem; position: relative; }
   .card li::before { content: '✓'; position: absolute; left: 0; color: var(--violet); font-weight: 700; }
-  .card-foot { display: flex; align-items: center; justify-content: space-between; }
+  /* Prix et boutons toujours alignés en bas de la carte */
+  .card-foot { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin-top: auto; min-height: 46px; }
   .price { font-size: 1.4rem; font-weight: 700; color: var(--violet); }
 
   .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; }
@@ -240,6 +256,8 @@ const css = `
   .footer { margin-top: 4rem; background: var(--night); color: #c9a8e0; text-align: center; padding: 2.5rem 1rem; }
   .footer .logo-name { display: block; margin-bottom: 0.4rem; }
   .footer p { font-size: 0.85rem; margin-top: 0.4rem; }
+  .footer-link { color: #e9d8fd; text-decoration: underline; text-underline-offset: 3px; transition: color 0.2s; }
+  .footer-link:hover { color: var(--gold); }
 
   .overlay { position: fixed; inset: 0; background: rgba(26,15,46,0.6); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 1rem; z-index: 60; animation: fadeIn 0.2s ease; }
   @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
@@ -266,25 +284,37 @@ const css = `
   .wa-float { position: fixed; right: 1rem; bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); z-index: 40; width: 58px; height: 58px; border-radius: 50%; background: #25D366; color: white; display: flex; align-items: center; justify-content: center; text-decoration: none; box-shadow: 0 8px 24px rgba(37,211,102,0.45); animation: pulse 2.5s infinite; transition: transform 0.2s; }
   .wa-float:hover { transform: scale(1.08); }
 
+  /* ---------- Packs ---------- */
   .packs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1.8rem 1.5rem; }
   .pack-card { position: relative; background: linear-gradient(180deg, #ffffff, #fbf7ff); border: 2px solid var(--gold); border-radius: 1.25rem; padding: 1.7rem 1.3rem 1.3rem; box-shadow: 0 8px 26px rgba(59,26,120,0.12); display: flex; flex-direction: column; gap: 0.7rem; transition: transform 0.3s, box-shadow 0.3s; }
   .pack-card:hover { transform: translateY(-6px); box-shadow: 0 18px 40px rgba(59,26,120,0.2); }
-  .pack-card h4 { font-family: 'Playfair Display', Georgia, serif; font-size: 1.3rem; color: var(--night); }
+  .pack-card h4 { font-family: 'Playfair Display', Georgia, serif; font-size: 1.3rem; line-height: 1.3; color: var(--night); }
   .pack-badge { position: absolute; top: -14px; right: 16px; background: var(--gold); color: var(--night); font-size: 0.75rem; font-weight: 700; padding: 0.35rem 0.85rem; border-radius: 999px; box-shadow: 0 4px 12px rgba(212,175,55,0.4); }
   .pack-thumbs { display: flex; gap: 0.6rem; }
-  .pack-thumb { width: 72px; height: 72px; border-radius: 0.8rem; overflow: hidden; background: var(--lilac); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; }
-  .pack-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .pack-thumb { width: 76px; height: 76px; padding: 5px; border-radius: 0.8rem; overflow: hidden; background: var(--lilac); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; }
+  .pack-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; transition: transform 0.4s ease; }
+  .pack-card:hover .pack-thumb img { transform: scale(1.08); }
   .pack-compo { font-weight: 600; font-size: 0.9rem; color: var(--violet); }
   .pack-tagline { font-size: 0.88rem; color: #4b4260; line-height: 1.5; flex: 1; }
-  .pack-foot { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin-top: 0.3rem; }
+  .pack-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 0.6rem; margin-top: auto; padding-top: 0.3rem; }
   .pack-old { display: block; text-decoration: line-through; color: #8b7fa3; font-size: 0.9rem; }
+
+  /* Titres sur 2 lignes minimum : prix et boutons alignés d'une carte à l'autre */
+  @media (min-width: 560px) {
+    .card h4 { min-height: 2.6em; }
+    .pack-card h4 { min-height: 2.6em; }
+  }
 
   @media (max-width: 600px) {
     .logo-sub { display: none; }
-    .logo-img { height: 48px; }
+    .logo-img { height: 40px; }
+    .header-inner { padding: 0.7rem 0.75rem; gap: 0.5rem; }
+    .nav { gap: 0.9rem; }
+    .nav a { font-size: 0.82rem; }
     .hero-logo { height: 100px; }
     .hero { padding: 3.5rem 1rem 5rem; }
     .section { padding-top: 3rem; }
+    .card-visual { height: 200px; }
   }
 `;
 
@@ -439,7 +469,7 @@ function WaitlistBanner({ sheetUrl = '', whatsappNumber = '' }) {
 }
 
 export default function Home() {
-    useMotion();
+  useMotion();
   const [cart, setCart] = useState([]);
   const [loaded, setLoaded] = useState(false);
   const [showCart, setShowCart] = useState(false);
@@ -603,7 +633,7 @@ export default function Home() {
       </Head>
 
       <style>{css}</style>
-            <MotionStyles />
+      <MotionStyles />
 
       {/* Header */}
       <header className="header">
@@ -612,6 +642,11 @@ export default function Home() {
             <img className="logo-img" src="/logo-light.png" alt="AYD.Cosmetics" />
             <span className="logo-sub">Aydan Cosmetics Soins capillaires &amp; soins de la peau</span>
           </a>
+          <nav className="nav" aria-label="Navigation principale">
+            <a href="#packs">Packs</a>
+            <a href="#produits">Produits</a>
+            <a href="#commander">Commander</a>
+          </nav>
           {ordersOpen && (
             <button className="cart-btn" onClick={() => setShowCart(true)} aria-label="Ouvrir le panier">
               <ShoppingCart size={26} />
@@ -623,16 +658,20 @@ export default function Home() {
 
       {/* Hero */}
       <section className="hero" id="top">
+        <div className="hero-orbs" aria-hidden="true">
+          <span className="hero-orb o1" />
+          <span className="hero-orb o2" />
+        </div>
         <div className="hero-inner">
-          <img className="hero-logo fade-up" src="/logo-light.png" alt="AYD.Cosmetics" />
-          <span className="eyebrow fade-up">Cheveux &amp; peau</span>
-          <h2 className="fade-up delay-1">
+          <img className="hero-logo" src="/logo-light.png" alt="AYD.Cosmetics" />
+          <span className="eyebrow">Cheveux &amp; peau</span>
+          <h2>
             Sublimez vos cheveux et votre peau, <em>naturellement</em>
           </h2>
-          <p className="fade-up delay-2">
+          <p>
             {BRAND} vous propose des huiles naturelles et une sélection de soins pour vos cheveux et votre peau.
           </p>
-          <a href="#produits" className="btn btn-gold fade-up delay-3">Découvrir nos produits</a>
+          <a href="#produits" className="btn btn-gold">Découvrir nos produits</a>
         </div>
       </section>
 
@@ -732,8 +771,8 @@ export default function Home() {
           </div>
         </div>
         <div className="grid">
-          {filtered.map((product, index) => (
-            <div key={product.id} className="card" style={{ animationDelay: `${(index % 6) * 0.08}s` }}>
+          {filtered.map((product) => (
+            <div key={product.id} className="card">
               <div className="card-visual">
                 <ProductImage product={product} />
               </div>
@@ -772,7 +811,7 @@ export default function Home() {
       </main>
 
       {/* Comment commander */}
-      <section className="section">
+      <section className="section" id="commander">
         <div className="section-title">
           <h3>Comment commander ?</h3>
           <div className="divider" />
@@ -822,7 +861,7 @@ export default function Home() {
       {/* Panier */}
       {showCart && (
         <div className="overlay" onClick={() => setShowCart(false)}>
-          <div className="modal" onClick={(e) => e.stopPropagation()}>
+          <div className="modal" data-lenis-prevent="true" onClick={(e) => e.stopPropagation()}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
               <h3>Votre Panier</h3>
               <button onClick={() => setShowCart(false)} aria-label="Fermer" style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
@@ -868,7 +907,7 @@ export default function Home() {
       {/* Checkout */}
       {showCheckout && (
         <div className="overlay">
-          <div className="modal">
+          <div className="modal" data-lenis-prevent="true">
             <h3 style={{ marginBottom: '1rem' }}>Finaliser la commande</h3>
 
             <form onSubmit={handleCheckout} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
@@ -953,10 +992,19 @@ export default function Home() {
       {/* Footer */}
       <footer className="footer">
         <img src="/logo-light.png" alt="AYD.Cosmetics" style={{ height: '90px', width: 'auto', display: 'block', margin: '0 auto 0.8rem' }} />
-        <p>Soins capillaires &amp; soins de la peau par Aydan • COTE D'IVOIRE, Abidjan</p>
-        <p>aydancosmetics444@gmail.com • 0152105101</p>
+        <p>Soins capillaires &amp; soins de la peau par Aydan • CÔTE D'IVOIRE, Abidjan</p>
+        <p>
+          <a className="footer-link" href="mailto:aydancosmetics444@gmail.com">aydancosmetics444@gmail.com</a>
+          {' • '}
+          <a className="footer-link" href="tel:+2250152105101">0152105101</a>
+        </p>
         <p>© {new Date().getFullYear()} {BRAND}. Tous droits réservés.</p>
       </footer>
+
+      {/* Scripts d'animation (Lenis + GSAP + ScrollTrigger), chargés en bas de page */}
+      <Script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" strategy="afterInteractive" />
+      <Script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" strategy="afterInteractive" />
+      <Script src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js" strategy="afterInteractive" />
     </>
   );
 }
