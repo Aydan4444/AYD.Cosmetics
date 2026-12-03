@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 import Head from 'next/head';
 import Script from 'next/script';
 import { ShoppingCart, X, Leaf, Truck, Smartphone, MessageCircle, Search } from 'lucide-react';
@@ -13,25 +13,166 @@ const DELIVERY_APP = 'Yango';
 const SHEET_URL = 'https://script.google.com/macros/s/AKfycbytw2zahrBNZmuk_yVl28RPsXDHR5EiQwhouRCLK88t7heaHLGljQrF_KwuoNzP-nI/exec';
 
 const BRAND = 'AYD.Cosmetics';
+// Nom utilisé dans le message WhatsApp pré-rempli de la fenêtre d'aperçu
+const BRAND_SPOKEN = 'AYD Cosmetics';
 
+// ============================================================================
+// 🔧 FENÊTRE D'APERÇU PRODUIT : MODE PRÉ-LANCEMENT
+// true  = avant l'ouverture : « Me prévenir à l'ouverture » + « Réserver sur WhatsApp »
+// false = après l'ouverture : « Ajouter au panier » + « Commander sur WhatsApp »
+// (Sécurité : à la date d'ouverture, le site passe tout seul en mode commande,
+//  même si tu oublies de changer cette ligne.)
+// ============================================================================
+const IS_PRELAUNCH = true;
+
+// ============================================================================
+// 🛍️ PRODUITS : c'est ICI que tu modifies les textes, prix, volumes, bienfaits...
+//  - category      : Cheveux / Peau / Corps (affiché sur la carte)
+//  - tags          : filtres du site (Cheveux, Peau, Corps) : un produit peut en avoir plusieurs
+//  - image         : chemin SANS extension (le site essaie .jpg, .jpeg, .png puis .webp)
+//  - badge         : petite étiquette sur l'image (laisse '' pour ne rien afficher)
+//  - volume        : contenance (laisse '' si tu n'es pas sûr : rien ne s'affiche)
+//  - shortBenefit  : une ligne d'accroche sur la carte
+//  - benefits      : 3 bienfaits clés  |  ingredients : ingrédients principaux  |  usage : conseils d'utilisation
+// ⚠️ À VÉRIFIER avec les étiquettes de tes produits : volumes des huiles (60 ml), ingrédients et conseils d'utilisation.
+// ============================================================================
 const products = [
-  { id: 1, name: "Huile d'amande douce", price: 1500, category: 'Cheveux & Cuir chevelu', emoji: '🌰', benefits: ['Hydrate le cuir chevelu', 'Aide à stimuler la repousse', 'Contribue à atténuer les cernes', 'Soin de la peau'] },
-  { id: 2, name: 'Huile de fenugrec', price: 1500, category: 'Cheveux & Corps', emoji: '🌿', benefits: ['Aide à limiter la chute', 'Favorise la croissance', 'Renforce et hydrate', 'Soin de la peau'] },
-  { id: 3, name: 'Huile de nila bleu', price: 2500, category: 'Anti-taches & Peau', emoji: '💙', benefits: ['Aide à unifier le teint', 'Contribue à réduire les taches', 'Aide à atténuer les cicatrices', 'Nourrit les cheveux'] },
-  { id: 4, name: "Huile d'akpi", price: 2000, category: 'Corps & Peau', emoji: '🌱', benefits: ['Aide à raffermir la peau', 'Contribue à réduire les ridules', 'Améliore la texture', 'Idéale pour le massage'] },
-  { id: 5, name: 'Huile de chébé', price: 1500, category: 'Cheveux', emoji: '✨', benefits: ['Limite la casse', 'Favorise la croissance', 'Action anti-chute', 'Aide à réparer les pointes fourchues'] },
-  { id: 6, name: "Huile d'argan", price: 1500, category: 'Cheveux & Peau Premium', emoji: '👑', benefits: ['Hydratation profonde', 'Nourrit la peau', 'Soin anti-âge', 'Renforce les follicules'] },
-  { id: 7, name: 'Huile de ricin', price: 2000, category: 'Cheveux & Cils', emoji: '💧', benefits: ['Régénère et nourrit', 'Aide à prévenir la chute', 'Renforce les ongles', 'Favorise la pousse des cils & sourcils'] },
-  { id: 8, name: 'Huile de hachiche', price: 1500, category: 'Cheveux Secs', emoji: '🍃', benefits: ['Nourrit les cheveux secs', 'Renforce les follicules', 'Réduit les frisottis', 'Apporte de la brillance'] },
-  { id: 9, name: 'Huile de carotte', price: 2000, category: 'Bronzage & Vitalité', emoji: '🥕', benefits: ['Facilite le bronzage', 'Hydrate la peau', 'Redonne de la vitalité', 'Éclat naturel des cheveux'] },
-  { id: 10, name: 'Vaseline Blueseal 100 ml', price: 1200, category: 'Peau & Lèvres', emoji: '🧴', benefits: ['Aide à réparer les peaux et lèvres sèches', 'Contribue à hydrater les cheveux', 'Format pratique de 100 ml'] },
-  { id: 11, name: 'Gel douche Sivoderm abricot 250 ml', price: 700, category: 'Corps & Visage', emoji: '🧴', benefits: ['Nettoie et purifie la peau', 'Exfolie grâce au noyau d\'abricot', 'Apporte douceur et éclat, visage et corps'] },
-  { id: 12, name: 'Shampooing anti-pelliculaire Sivoderm 250 ml', price: 1000, category: 'Cheveux & Cuir chevelu', emoji: '🧴', benefits: ['Nettoie en douceur cheveux et cuir chevelu', 'Apporte brillance et souplesse', 'Version anti-pelliculaire'] },
-  { id: 13, name: 'Lait Clairmen pour homme', price: 1500, category: 'Peau Homme', emoji: '🧴', benefits: ['Hydrate et protège la peau', 'Harmonise le teint et atténue les taches', 'Non gras, absorption rapide'] },
-  { id: 14, name: 'Gel douche Clairmen pour homme 500 ml', price: 1000, category: 'Peau Homme', emoji: '🚿', benefits: ['Agit sur l\'éclat de la peau des hommes', 'Cible le teint terne et les irrégularités', 'Hydrate intensément la peau'] },
-  { id: 15, name: 'Daybyday Men 3 en 1 500 ml', price: 1000, category: 'Corps, Visage & Cheveux', emoji: '🧼', benefits: ['Nettoie corps, visage et cheveux en un seul geste', 'Parfum tonifiant et masculin, fraîcheur instantanée', 'Hydrate et laisse une fraîcheur longue durée', 'Protège et revitalise peau et cheveux'] },
-  { id: 16, name: 'Daybyday lait hydratant aloe vera 500 ml', price: 700, category: 'Peau & Corps', emoji: '🌵', benefits: ['Assouplit, nourrit et apaise les peaux sèches', 'Texture non collante et non grasse, pénétration rapide', 'Peau soyeuse et confortable', 'Convient à toute la famille'] },
-  { id: 17, name: 'Daybyday lait hydratant amande douce 500 ml', price: 700, category: 'Peau & Corps', emoji: '🥛', benefits: ['Nourrit et assouplit la peau', 'Apaise les tiraillements', 'Protège du dessèchement cutané'] },
+  {
+    id: 1, name: "Huile d'amande douce", category: 'Cheveux', tags: ['Cheveux', 'Peau'], price: 1500,
+    image: '/produits/1', badge: 'Huile naturelle', volume: '60 ml', emoji: '🌰',
+    shortBenefit: 'Hydrate et assouplit cheveux, cuir chevelu et peau.',
+    benefits: ['Hydrate le cuir chevelu et les longueurs', 'Adoucit et assouplit la peau', 'Aide à stimuler la repousse'],
+    ingredients: "Huile végétale d'amande douce (Prunus amygdalus dulcis).",
+    usage: "Masser quelques gouttes sur le cuir chevelu et les longueurs, ou sur la peau après la douche. Pour les cheveux, laisser poser puis shampouiner si besoin.",
+  },
+  {
+    id: 2, name: 'Huile de fenugrec', category: 'Cheveux', tags: ['Cheveux', 'Corps'], price: 1500,
+    image: '/produits/2', badge: 'Huile naturelle', volume: '60 ml', emoji: '🌿',
+    shortBenefit: 'Pour des cheveux renforcés, nourris et mieux hydratés.',
+    benefits: ['Aide à limiter la chute des cheveux', 'Favorise la croissance et renforce la fibre', 'Hydrate les cheveux et la peau'],
+    ingredients: 'Huile végétale de fenugrec (Trigonella foenum-graecum).',
+    usage: 'Masser le cuir chevelu avec quelques gouttes, laisser poser 30 minutes à 1 heure, puis shampouiner. À renouveler 1 à 2 fois par semaine.',
+  },
+  {
+    id: 3, name: 'Huile de nila bleu', category: 'Peau', tags: ['Peau', 'Cheveux'], price: 2500,
+    image: '/produits/3', badge: 'Teint & taches', volume: '60 ml', emoji: '💙',
+    shortBenefit: 'Aide à unifier le teint et à atténuer les taches.',
+    benefits: ['Aide à unifier le teint', 'Contribue à atténuer les taches et les cicatrices', 'Nourrit aussi les cheveux'],
+    ingredients: 'Huile végétale de nila (voir la liste complète sur l\'étiquette).',
+    usage: 'Appliquer une petite quantité sur les zones concernées avec un massage léger, matin ou soir. Éviter le contour des yeux et tester sur une petite zone avant le premier usage.',
+  },
+  {
+    id: 4, name: "Huile d'akpi", category: 'Corps', tags: ['Corps', 'Peau'], price: 2000,
+    image: '/produits/4', badge: 'Huile naturelle', volume: '60 ml', emoji: '🌱',
+    shortBenefit: 'Nourrit et assouplit la peau du corps, idéale en massage.',
+    benefits: ['Aide à raffermir la peau', 'Nourrit et améliore la texture de la peau', 'Idéale pour le massage'],
+    ingredients: "Huile végétale d'akpi (Ricinodendron heudelotii).",
+    usage: 'Réchauffer quelques gouttes entre les mains et masser le corps après la douche, sur peau encore légèrement humide.',
+  },
+  {
+    id: 5, name: 'Huile de chébé', category: 'Cheveux', tags: ['Cheveux'], price: 1500,
+    image: '/produits/5', badge: 'Anti-casse', volume: '60 ml', emoji: '✨',
+    shortBenefit: 'Pour des cheveux plus résistants et moins cassants.',
+    benefits: ['Aide à limiter la casse', 'Favorise la longueur et la croissance', 'Aide à réparer les pointes fourchues'],
+    ingredients: 'Huile végétale au chébé (Croton zambesicus).',
+    usage: 'Appliquer sur les cheveux de la racine aux pointes, en insistant sur les longueurs. Laisser poser au moins 30 minutes puis laver.',
+  },
+  {
+    id: 6, name: "Huile d'argan", category: 'Cheveux', tags: ['Cheveux', 'Peau'], price: 1500,
+    image: '/produits/6', badge: 'Huile naturelle', volume: '60 ml', emoji: '👑',
+    shortBenefit: 'Hydratation profonde pour cheveux et peau.',
+    benefits: ['Hydratation profonde', 'Nourrit la peau et apporte de l\'éclat', 'Renforce et adoucit les cheveux'],
+    ingredients: "Huile végétale d'argan (Argania spinosa).",
+    usage: 'Quelques gouttes sur les cheveux et les pointes, ou sur le visage et le corps. Une petite quantité suffit.',
+  },
+  {
+    id: 7, name: 'Huile de ricin', category: 'Cheveux', tags: ['Cheveux'], price: 2000,
+    image: '/produits/7', badge: 'Cils & sourcils', volume: '60 ml', emoji: '💧',
+    shortBenefit: 'Nourrit cheveux, cils et sourcils.',
+    benefits: ['Régénère et nourrit les cheveux', 'Aide à prévenir la chute', 'Favorise la pousse des cils et des sourcils'],
+    ingredients: 'Huile de ricin (Ricinus communis).',
+    usage: 'Cheveux : masser le cuir chevelu et laisser poser avant le shampoing. Cils et sourcils : appliquer une très fine couche le soir avec un coton-tige propre, en évitant les yeux.',
+  },
+  {
+    id: 8, name: 'Huile de hachiche', category: 'Cheveux', tags: ['Cheveux'], price: 1500,
+    image: '/produits/8', badge: 'Cheveux secs', volume: '60 ml', emoji: '🍃',
+    shortBenefit: 'Nourrit les cheveux secs et apporte de la brillance.',
+    benefits: ['Nourrit les cheveux secs', 'Aide à réduire les frisottis', 'Apporte brillance et souplesse'],
+    ingredients: 'Huile végétale de hachiche (chanvre).',
+    usage: 'Appliquer sur cheveux secs, des racines aux pointes, laisser poser 30 minutes puis shampouiner. Ou déposer quelques gouttes sur les longueurs pour discipliner les frisottis.',
+  },
+  {
+    id: 9, name: 'Huile de carotte', category: 'Peau', tags: ['Peau', 'Corps'], price: 2000,
+    image: '/produits/9', badge: 'Éclat & vitalité', volume: '60 ml', emoji: '🥕',
+    shortBenefit: 'Hydrate la peau et apporte un éclat naturel.',
+    benefits: ['Hydrate la peau', 'Redonne de la vitalité et de l\'éclat', 'Accompagne la préparation au bronzage'],
+    ingredients: 'Huile végétale de carotte (Daucus carota).',
+    usage: 'Masser quelques gouttes sur le visage et le corps. Cette huile ne remplace pas une crème solaire.',
+  },
+  {
+    id: 10, name: 'Vaseline Blueseal', category: 'Peau', tags: ['Peau', 'Cheveux'], price: 1200,
+    image: '/produits/10', badge: 'Multi-usage', volume: '100 ml', emoji: '🧴',
+    shortBenefit: 'Aide à réparer les peaux et lèvres sèches.',
+    benefits: ['Aide à réparer les peaux et lèvres sèches', 'Forme un film protecteur contre le dessèchement', 'Contribue à l\'hydratation des cheveux'],
+    ingredients: 'Gelée de pétrole pure (pétrolatum), triple purifiée.',
+    usage: 'Appliquer une fine couche sur les zones sèches (lèvres, coudes, talons) ou une toute petite quantité sur les pointes des cheveux.',
+  },
+  {
+    id: 11, name: 'Gel douche Sivoderm abricot', category: 'Corps', tags: ['Corps', 'Peau'], price: 700,
+    image: '/produits/11', badge: 'Exfoliant', volume: '250 ml', emoji: '🧴',
+    shortBenefit: "Gel douche exfoliant au noyau d'abricot, visage et corps.",
+    benefits: ['Nettoie et purifie la peau', "Exfolie en douceur grâce au noyau d'abricot", 'Laisse une peau douce et éclatante'],
+    ingredients: "Noyau d'abricot (poudre exfoliante) dans une base lavante douce. Liste complète sur l'emballage.",
+    usage: 'Appliquer sur peau mouillée, masser en mouvements circulaires (visage et corps), puis rincer abondamment. Éviter le contour des yeux.',
+  },
+  {
+    id: 12, name: 'Shampooing anti-pelliculaire Sivoderm', category: 'Cheveux', tags: ['Cheveux'], price: 1000,
+    image: '/produits/12', badge: 'Anti-pelliculaire', volume: '250 ml', emoji: '🧴',
+    shortBenefit: 'Nettoie en douceur et apporte brillance et souplesse.',
+    benefits: ['Nettoie en douceur cheveux et cuir chevelu', 'Aide à lutter contre les pellicules', 'Apporte brillance et souplesse'],
+    ingredients: "Base lavante douce, formule anti-pelliculaire. Liste complète sur l'emballage.",
+    usage: 'Masser sur cheveux mouillés, laisser poser 1 à 2 minutes, puis rincer abondamment. Renouveler si besoin. Éviter le contact avec les yeux.',
+  },
+  {
+    id: 13, name: 'Lait Clairmen pour homme', category: 'Peau', tags: ['Peau', 'Corps'], price: 1500,
+    image: '/produits/13', badge: 'Pour homme', volume: '', emoji: '🧴',
+    shortBenefit: 'Hydrate et harmonise le teint des hommes.',
+    benefits: ['Hydrate et protège la peau', 'Harmonise le teint et aide à atténuer les taches', 'Texture non grasse, absorption rapide'],
+    ingredients: "Voir la liste complète sur l'emballage.",
+    usage: "Appliquer sur peau propre et sèche, visage et corps, en massant jusqu'à absorption. Éviter le contour des yeux.",
+  },
+  {
+    id: 14, name: 'Gel douche Clairmen pour homme', category: 'Corps', tags: ['Peau', 'Corps'], price: 1000,
+    image: '/produits/14', badge: 'Pour homme', volume: '', emoji: '🚿',
+    shortBenefit: "Gel douche qui cible le teint terne et l'éclat de la peau.",
+    benefits: ["Agit sur l'éclat de la peau des hommes", 'Cible le teint terne et les irrégularités', 'Hydrate intensément la peau'],
+    ingredients: "Voir la liste complète sur l'emballage.",
+    usage: 'Appliquer sur peau mouillée, faire mousser, masser puis rincer abondamment. Convient à une utilisation quotidienne.',
+  },
+  {
+    id: 15, name: 'Daybyday Men 3 en 1', category: 'Corps', tags: ['Corps', 'Peau', 'Cheveux'], price: 1000,
+    image: '/produits/15', badge: '3 en 1', volume: '500 ml', emoji: '🧼',
+    shortBenefit: 'Corps, visage et cheveux en un seul geste.',
+    benefits: ['Nettoie corps, visage et cheveux (3 en 1)', 'Fraîcheur instantanée, parfum tonifiant et masculin', 'Hydrate et protège la peau et les cheveux'],
+    ingredients: "Formule 3 en 1 parfumée. Liste complète sur l'emballage.",
+    usage: 'Appliquer sur la peau et les cheveux mouillés, faire mousser, puis rincer abondamment. Éviter le contact avec les yeux.',
+  },
+  {
+    id: 16, name: 'Daybyday lait hydratant aloe vera', category: 'Peau', tags: ['Peau', 'Corps'], price: 700,
+    image: '/produits/16', badge: 'Toute la famille', volume: '500 ml', emoji: '🌵',
+    shortBenefit: "Lait léger à l'aloe vera pour les peaux sèches.",
+    benefits: ['Assouplit, nourrit et apaise les peaux sèches', 'Texture non collante et non grasse, pénètre vite', 'Convient à toute la famille'],
+    ingredients: "Aloe vera et glycérine. Liste complète sur l'emballage.",
+    usage: "Appliquer sur le corps et le visage après la douche, en massant jusqu'à absorption. À utiliser matin et/ou soir.",
+  },
+  {
+    id: 17, name: 'Daybyday lait hydratant amande douce', category: 'Peau', tags: ['Peau', 'Corps'], price: 700,
+    image: '/produits/17', badge: 'Peaux sèches', volume: '500 ml', emoji: '🥛',
+    shortBenefit: 'Nourrit, assouplit et apaise les tiraillements.',
+    benefits: ['Nourrit et assouplit la peau', 'Apaise les tiraillements', 'Protège du dessèchement cutané'],
+    ingredients: "Amande douce et glycérine. Liste complète sur l'emballage.",
+    usage: "Appliquer sur le corps et le visage après la douche, en massant jusqu'à absorption. À utiliser matin et/ou soir.",
+  },
 ];
 
 const paymentMethods = {
@@ -65,27 +206,8 @@ const deliveryZones = [
 
 const emptyInfo = { name: '', phone: '', zone: '', address: '', paymentMethod: 'orange', reference: '' };
 
-// Filtres : chaque produit (par son id) appartient à une ou plusieurs catégories
+// Filtres du site (chaque produit choisit les siens avec « tags »)
 const filters = ['Tous', 'Cheveux', 'Peau', 'Corps'];
-const productTags = {
-  1: ['Cheveux', 'Peau'],
-  2: ['Cheveux', 'Corps'],
-  3: ['Peau', 'Cheveux'],
-  4: ['Corps', 'Peau'],
-  5: ['Cheveux'],
-  6: ['Cheveux', 'Peau'],
-  7: ['Cheveux'],
-  8: ['Cheveux'],
-  9: ['Peau', 'Corps'],
-  10: ['Peau', 'Cheveux'],
-  11: ['Corps', 'Peau'],
-  12: ['Cheveux'],
-  13: ['Peau', 'Corps'],
-  14: ['Peau', 'Corps'],
-  15: ['Corps', 'Peau', 'Cheveux'],
-  16: ['Peau', 'Corps'],
-  17: ['Peau', 'Corps'],
-};
 
 // Packs : items = numéros des huiles incluses (voir la liste products), price = prix du pack en FCFA
 const packs = [
@@ -118,8 +240,14 @@ const packs = [
   },
 ];
 
-// Texte d'une ligne du panier (les packs affichent leur composition)
-const itemLabel = (i) => (i.detail ? `${i.name} (${i.detail})` : i.name);
+// Texte d'une ligne du panier : les packs affichent leur composition, les produits leur contenance
+const itemLabel = (i) => {
+  const extra = i.detail || i.volume;
+  return extra ? `${i.name} (${extra})` : i.name;
+};
+
+// On ne garde dans le panier que l'essentiel du produit
+const toCartItem = (p) => ({ id: p.id, name: p.name, price: p.price, volume: p.volume || '', detail: p.detail || '' });
 
 // Enlève les accents et met en minuscules (pour que "ricin" trouve "Ricin", "argan" trouve "Argan"...)
 const normalize = (text) =>
@@ -150,7 +278,7 @@ const css = `
   .lenis.lenis-stopped { overflow: hidden; }
 
   /* Les ancres ne passent pas sous l'en-tête fixe */
-  #top, #packs, #produits, #commander { scroll-margin-top: 76px; }
+  #top, #packs, #produits, #commander, #ouverture { scroll-margin-top: 76px; }
 
   @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
   @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
@@ -228,16 +356,24 @@ const css = `
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.5rem; }
   .card { background: white; border-radius: 1.25rem; overflow: hidden; box-shadow: 0 4px 16px rgba(59,26,120,0.08); transition: transform 0.3s, box-shadow 0.3s; display: flex; flex-direction: column; }
   .card:hover { transform: translateY(-6px); box-shadow: 0 18px 40px rgba(59,26,120,0.18); }
-  /* Image entière (jamais coupée) avec un peu d'espace autour */
-  .card-visual { height: 220px; padding: 16px; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 3.5rem; background: linear-gradient(135deg, #ede1ff, #f9f3ff); }
+  /* Image entière (jamais coupée) avec un peu d'espace autour. Cliquable : ouvre l'aperçu rapide */
+  .card-visual { position: relative; cursor: pointer; height: 220px; padding: 16px; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 3.5rem; background: linear-gradient(135deg, #ede1ff, #f9f3ff); }
   .card-visual img { width: 100%; height: 100%; object-fit: contain; display: block; transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
   .card:hover .card-visual img { transform: scale(1.06); }
+  .card-visual:focus-visible, .card-title:focus-visible, .card-link:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .card-badge { position: absolute; top: 12px; left: 12px; background: var(--gold); color: var(--night); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.02em; padding: 0.28rem 0.65rem; border-radius: 999px; box-shadow: 0 3px 10px rgba(212,175,55,0.4); }
+  /* Indice visuel au survol : « Aperçu rapide » */
+  .card-peek { position: absolute; left: 50%; bottom: 14px; transform: translate(-50%, 8px); background: rgba(26, 15, 46, 0.88); color: #fff; font-size: 0.78rem; font-weight: 600; padding: 0.4rem 0.9rem; border-radius: 999px; opacity: 0; transition: opacity 0.25s ease, transform 0.25s ease; pointer-events: none; white-space: nowrap; }
+  .card:hover .card-peek, .card-visual:focus-visible .card-peek { opacity: 1; transform: translate(-50%, 0); }
   .card-body { padding: 1.1rem 1.25rem 1.25rem; display: flex; flex-direction: column; flex: 1; }
   .tag { align-self: flex-start; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.05em; color: var(--violet); background: var(--lilac); padding: 0.25rem 0.7rem; border-radius: 999px; margin-bottom: 0.7rem; }
-  .card h4 { font-family: 'Playfair Display', Georgia, serif; font-size: 1.2rem; line-height: 1.3; color: var(--night); margin-bottom: 0.6rem; }
-  .card ul { list-style: none; font-size: 0.88rem; color: #4b4260; margin-bottom: 1.1rem; flex: 1; }
-  .card li { margin-bottom: 0.3rem; padding-left: 1.2rem; position: relative; }
-  .card li::before { content: '✓'; position: absolute; left: 0; color: var(--violet); font-weight: 700; }
+  .card h4 { font-family: 'Playfair Display', Georgia, serif; font-size: 1.2rem; line-height: 1.3; color: var(--night); margin-bottom: 0.4rem; }
+  .card-title { cursor: pointer; transition: color 0.2s; }
+  .card-title:hover { color: var(--violet); text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 4px; }
+  .card-volume { font-size: 0.78rem; font-weight: 600; color: #8b7fa3; margin-bottom: 0.4rem; }
+  .card-short { font-size: 0.9rem; color: #4b4260; line-height: 1.5; margin-bottom: 0.6rem; flex: 1; }
+  .card-link { align-self: flex-start; background: none; border: none; padding: 0; margin-bottom: 1rem; color: var(--violet); font-weight: 600; font-size: 0.85rem; cursor: pointer; font-family: inherit; }
+  .card-link:hover { color: var(--violet-dark); text-decoration: underline; }
   /* Prix et boutons toujours alignés en bas de la carte */
   .card-foot { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin-top: auto; min-height: 46px; }
   .price { font-size: 1.4rem; font-weight: 700; color: var(--violet); }
@@ -299,10 +435,60 @@ const css = `
   .pack-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 0.6rem; margin-top: auto; padding-top: 0.3rem; }
   .pack-old { display: block; text-decoration: line-through; color: #8b7fa3; font-size: 0.9rem; }
 
+  /* ---------- Fenêtre d'aperçu rapide d'un produit ---------- */
+  .qv-overlay { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; padding: 1rem; background: rgba(26, 15, 46, 0.55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  .qv-card { position: relative; width: min(980px, 100%); max-height: min(92vh, 760px); display: grid; grid-template-columns: 1fr 1.05fr; background: #fff; border-radius: 1.5rem; overflow: hidden; box-shadow: 0 30px 80px rgba(26, 15, 46, 0.45); }
+  .qv-close { position: absolute; top: 14px; right: 14px; z-index: 3; width: 40px; height: 40px; border-radius: 50%; border: none; background: rgba(255, 255, 255, 0.92); color: var(--night); display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 14px rgba(26, 15, 46, 0.2); transition: transform 0.2s, background 0.2s; }
+  .qv-close:hover { transform: rotate(90deg) scale(1.05); background: #fff; }
+  .qv-close:focus-visible, .qv-tab:focus-visible, .qv-qty button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .qv-media { position: relative; display: flex; align-items: center; justify-content: center; padding: 2rem; min-height: 360px; background: radial-gradient(circle at 30% 20%, #ffffff, #efe4ff 72%); }
+  .qv-media img { width: 100%; height: 100%; max-height: 440px; object-fit: contain; display: block; border-radius: 1rem; box-shadow: 0 18px 40px rgba(59, 26, 120, 0.25); }
+  .qv-emoji { font-size: 6rem; }
+  .qv-badge { position: absolute; top: 1rem; left: 1rem; background: var(--gold); color: var(--night); font-weight: 700; font-size: 0.78rem; padding: 0.4rem 0.9rem; border-radius: 999px; box-shadow: 0 4px 14px rgba(212, 175, 55, 0.45); }
+  .qv-info { padding: 2rem 2rem 1.6rem; overflow-y: auto; display: flex; flex-direction: column; }
+  .qv-cat { align-self: flex-start; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--violet); background: var(--lilac); padding: 0.25rem 0.75rem; border-radius: 999px; margin-bottom: 0.7rem; }
+  .qv-title { font-family: 'Playfair Display', Georgia, serif; font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.2; color: var(--night); padding-right: 2.5rem; }
+  .qv-meta { display: flex; align-items: baseline; gap: 0.8rem; margin: 0.6rem 0 0.4rem; flex-wrap: wrap; }
+  .qv-price { font-size: 1.9rem; font-weight: 700; color: var(--violet); }
+  .qv-vol { font-size: 0.85rem; font-weight: 600; color: #6b6080; background: #f3eefb; padding: 0.2rem 0.7rem; border-radius: 999px; }
+  .qv-short { color: #4b4260; line-height: 1.5; font-size: 0.95rem; }
+  .qv-tabs { display: flex; gap: 0.3rem; border-bottom: 1px solid #eee6fb; margin: 1.1rem 0 0.9rem; }
+  .qv-tab { background: none; border: none; padding: 0.6rem 0.9rem; font-family: inherit; font-weight: 600; font-size: 0.92rem; color: #8b7fa3; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: color 0.2s, border-color 0.2s; }
+  .qv-tab:hover { color: var(--violet-dark); }
+  .qv-tab.active { color: var(--violet-dark); border-bottom-color: var(--gold); }
+  .qv-panel { min-height: 110px; animation: fadeUp 0.3s ease; font-size: 0.93rem; color: #3d3354; line-height: 1.6; }
+  .qv-panel ul { list-style: none; }
+  .qv-panel li { position: relative; padding-left: 1.5rem; margin-bottom: 0.5rem; }
+  .qv-panel li::before { content: '✓'; position: absolute; left: 0; color: var(--violet); font-weight: 700; }
+  .qv-note { margin-top: 0.7rem; font-size: 0.78rem; color: #8b7fa3; }
+  .qv-buy { margin-top: auto; padding-top: 1.2rem; }
+  .qv-qtyrow { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 0.9rem; flex-wrap: wrap; }
+  .qv-qtylabel { font-weight: 600; font-size: 0.9rem; color: var(--night); }
+  .qv-qty { display: inline-flex; align-items: center; border: 1.5px solid #d9d0ea; border-radius: 999px; overflow: hidden; }
+  .qv-qty button { width: 40px; height: 40px; border: none; background: var(--lilac); color: var(--violet-dark); font-size: 1.3rem; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .qv-qty button:hover { background: #e6d4ff; }
+  .qv-qty span { min-width: 44px; text-align: center; font-weight: 700; }
+  .qv-total { font-weight: 700; color: var(--night); }
+  .qv-total strong { color: var(--violet); font-size: 1.2rem; }
+  .qv-actions { display: flex; flex-direction: column; gap: 0.6rem; }
+  .qv-actions .btn { width: 100%; text-align: center; padding: 0.85rem 1rem; }
+  .btn-wa { background: #25D366; color: #fff; box-shadow: 0 8px 22px rgba(37, 211, 102, 0.3); }
+  .btn-wa:hover { background: #1fb957; }
+  .qv-pre { margin-bottom: 0.8rem; padding: 0.65rem 0.9rem; background: #f5effe; color: #5b21b6; border-radius: 0.8rem; font-size: 0.85rem; font-weight: 600; }
+
   /* Titres sur 2 lignes minimum : prix et boutons alignés d'une carte à l'autre */
   @media (min-width: 560px) {
     .card h4 { min-height: 2.6em; }
     .pack-card h4 { min-height: 2.6em; }
+  }
+
+  @media (max-width: 760px) {
+    .qv-overlay { padding: 0.6rem; align-items: flex-end; }
+    .qv-card { grid-template-columns: 1fr; max-height: 94vh; overflow-y: auto; border-radius: 1.4rem; }
+    .qv-media { min-height: 0; height: 260px; padding: 1.2rem; }
+    .qv-media img { max-height: 230px; }
+    .qv-info { overflow: visible; padding: 1.3rem 1.2rem 1.5rem; }
+    .qv-title { padding-right: 0; }
   }
 
   @media (max-width: 600px) {
@@ -318,15 +504,17 @@ const css = `
   }
 `;
 
-// Photo du produit : /public/produits/1.jpg, 2.jpg... (jpg, jpeg, png ou webp). Sans photo, l'emoji s'affiche.
+// Photo du produit : product.image + .jpg / .jpeg / .png / .webp (le site essaie dans cet ordre).
+// Sans photo, l'emoji du produit s'affiche à la place.
 const photoExtensions = ['jpg', 'jpeg', 'png', 'webp'];
 
 function ProductImage({ product }) {
   const [extIndex, setExtIndex] = useState(0);
   if (extIndex >= photoExtensions.length) return <span>{product.emoji}</span>;
+  const base = product.image || `/produits/${product.id}`;
   return (
     <img
-      src={`/produits/${product.id}.${photoExtensions[extIndex]}`}
+      src={`${base}.${photoExtensions[extIndex]}`}
       alt={product.name}
       loading="lazy"
       onError={() => setExtIndex(extIndex + 1)}
@@ -468,6 +656,218 @@ function WaitlistBanner({ sheetUrl = '', whatsappNumber = '' }) {
   );
 }
 
+// ---------------------------------------------------------------------------
+// Fenêtre d'aperçu rapide d'un produit (animée avec GSAP, bloque Lenis pendant l'ouverture)
+// mode : 'order' (commandes ouvertes) | 'prelaunch' (avant l'ouverture) | 'whatsapp' (WhatsApp seulement)
+// ---------------------------------------------------------------------------
+const formatPrice = (n) => `${n.toLocaleString('fr-FR')} F`.replace(/[\u202f\u00a0]/g, ' ');
+
+function ProductModal({ product, mode, whatsappNumber, onClose, onAdd }) {
+  const [tab, setTab] = useState('benefits');
+  const [qty, setQty] = useState(1);
+  const overlayRef = useRef(null);
+  const cardRef = useRef(null);
+  const closeBtnRef = useRef(null);
+  const closingRef = useRef(false);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  const prefersReduced = () =>
+    typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Fermeture animée (puis démontage). Sans GSAP : fermeture immédiate.
+  const requestClose = useCallback(() => {
+    if (closingRef.current) return;
+    closingRef.current = true;
+    const g = typeof window !== 'undefined' ? window.gsap : null;
+    if (g && !prefersReduced() && overlayRef.current && cardRef.current) {
+      g.to(cardRef.current, { scale: 0.96, y: 10, opacity: 0, duration: 0.22, ease: 'power2.in' });
+      g.to(overlayRef.current, { opacity: 0, duration: 0.26, ease: 'power1.out', onComplete: () => onCloseRef.current() });
+    } else {
+      onCloseRef.current();
+    }
+  }, []);
+
+  // Ouverture animée (avant l'affichage : pas de flash)
+  useLayoutEffect(() => {
+    const g = window.gsap;
+    if (g && !prefersReduced() && overlayRef.current && cardRef.current) {
+      g.fromTo(overlayRef.current, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: 'power1.out' });
+      g.fromTo(
+        cardRef.current,
+        { opacity: 0, scale: 0.94, y: 14 },
+        { opacity: 1, scale: 1, y: 0, duration: 0.45, ease: 'power3.out', clearProps: 'transform' }
+      );
+    }
+  }, []);
+
+  // Blocage du défilement de la page (Lenis + body) pendant que la fenêtre est ouverte
+  useEffect(() => {
+    const lenis = window.__lenis;
+    const body = document.body;
+    const scrollbar = window.innerWidth - document.documentElement.clientWidth;
+    const prevOverflow = body.style.overflow;
+    const prevPadding = body.style.paddingRight;
+    body.style.overflow = 'hidden';
+    if (scrollbar > 0) body.style.paddingRight = `${scrollbar}px`;
+    if (lenis && typeof lenis.stop === 'function') lenis.stop();
+    return () => {
+      body.style.overflow = prevOverflow;
+      body.style.paddingRight = prevPadding;
+      const l = window.__lenis || lenis;
+      if (l && typeof l.start === 'function') l.start();
+    };
+  }, []);
+
+  // Touche Échap + focus sur la croix, puis retour du focus sur la carte d'origine
+  useEffect(() => {
+    const previous = document.activeElement;
+    if (closeBtnRef.current) closeBtnRef.current.focus();
+    const onKey = (e) => {
+      if (e.key === 'Escape') requestClose();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      if (previous && typeof previous.focus === 'function') previous.focus();
+    };
+  }, [requestClose]);
+
+  const total = product.price * qty;
+  const volumeText = product.volume ? ` (${product.volume})` : '';
+
+  const waLink = (reserve) => {
+    const message = `Bonjour ${BRAND_SPOKEN}, je souhaite ${reserve ? 'réserver' : 'commander'} : ${product.name}${volumeText} x${qty} — Total : ${formatPrice(total).replace(' F', '')} FCFA (hors livraison)`;
+    return `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
+  };
+
+  const goToWaitlist = () => {
+    requestClose();
+    setTimeout(() => {
+      const el = document.getElementById('ouverture');
+      if (!el) return;
+      if (window.__lenis && typeof window.__lenis.scrollTo === 'function') window.__lenis.scrollTo(el, { offset: -84, duration: 1.2 });
+      else el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 380);
+  };
+
+  const tabs = [
+    ['benefits', 'Bienfaits'],
+    ['ingredients', 'Ingrédients'],
+    ['usage', 'Utilisation'],
+  ];
+
+  return (
+    <div
+      className="qv-overlay"
+      ref={overlayRef}
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) requestClose();
+      }}
+    >
+      <div
+        className="qv-card"
+        ref={cardRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="qv-title"
+        data-lenis-prevent="true"
+      >
+        <button type="button" className="qv-close" ref={closeBtnRef} onClick={requestClose} aria-label="Fermer l'aperçu">
+          <X size={22} />
+        </button>
+
+        <div className="qv-media">
+          {product.badge && <span className="qv-badge">{product.badge}</span>}
+          <ProductImage product={product} />
+        </div>
+
+        <div className="qv-info">
+          <span className="qv-cat">{product.category}</span>
+          <h3 className="qv-title" id="qv-title">{product.name}</h3>
+          <div className="qv-meta">
+            <span className="qv-price">{formatPrice(product.price)}</span>
+            {product.volume && <span className="qv-vol">{product.volume}</span>}
+          </div>
+          <p className="qv-short">{product.shortBenefit}</p>
+
+          <div className="qv-tabs" role="tablist" aria-label="Détails du produit">
+            {tabs.map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={tab === key}
+                className={`qv-tab ${tab === key ? 'active' : ''}`}
+                onClick={() => setTab(key)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          <div className="qv-panel" role="tabpanel" key={tab}>
+            {tab === 'benefits' && (
+              <ul>
+                {product.benefits.map((b, i) => (
+                  <li key={i}>{b}</li>
+                ))}
+              </ul>
+            )}
+            {tab === 'ingredients' && <p>{product.ingredients}</p>}
+            {tab === 'usage' && (
+              <>
+                <p>{product.usage}</p>
+                <p className="qv-note">Faites un test sur une petite zone avant la première utilisation. Ne remplace pas un avis médical.</p>
+              </>
+            )}
+          </div>
+
+          <div className="qv-buy">
+            {mode === 'prelaunch' && (
+              <p className="qv-pre">🔒 Les commandes ouvrent le {LAUNCH_LABEL}. Réservez dès maintenant ou laissez votre numéro pour être prévenu(e).</p>
+            )}
+
+            <div className="qv-qtyrow">
+              <span className="qv-qtylabel">Quantité</span>
+              <div className="qv-qty">
+                <button type="button" aria-label="Diminuer la quantité" onClick={() => setQty((q) => Math.max(1, q - 1))}>−</button>
+                <span aria-live="polite">{qty}</span>
+                <button type="button" aria-label="Augmenter la quantité" onClick={() => setQty((q) => Math.min(20, q + 1))}>+</button>
+              </div>
+              <span className="qv-total">Total : <strong>{formatPrice(total)}</strong></span>
+            </div>
+
+            <div className="qv-actions">
+              {mode === 'order' && (
+                <button
+                  type="button"
+                  className="btn btn-violet"
+                  onClick={() => {
+                    onAdd(product, qty);
+                    requestClose();
+                  }}
+                >
+                  Ajouter au panier · {formatPrice(total)}
+                </button>
+              )}
+              {mode === 'prelaunch' && (
+                <button type="button" className="btn btn-gold" onClick={goToWaitlist}>
+                  🔔 Me prévenir à l'ouverture
+                </button>
+              )}
+              <a className="btn btn-wa" href={waLink(mode === 'prelaunch')} target="_blank" rel="noreferrer">
+                <MessageCircle size={18} style={{ verticalAlign: '-3px', marginRight: '0.5rem' }} />
+                {mode === 'prelaunch' ? 'Réserver sur WhatsApp' : 'Commander sur WhatsApp'}
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function Home() {
   useMotion();
   const [cart, setCart] = useState([]);
@@ -477,6 +877,7 @@ export default function Home() {
   const [customerInfo, setCustomerInfo] = useState(emptyInfo);
   const [searchTerm, setSearchTerm] = useState('');
   const [activeFilter, setActiveFilter] = useState('Tous');
+  const [selected, setSelected] = useState(null);
   // Par défaut fermé : les commandes ne s'ouvrent qu'à la date d'ouverture (ou avec le code de test)
   const [ordersOpen, setOrdersOpen] = useState(false);
 
@@ -492,8 +893,8 @@ export default function Home() {
   }, []);
 
   const filtered = products.filter((p) => {
-    const matchFilter = activeFilter === 'Tous' || (productTags[p.id] || []).includes(activeFilter);
-    const text = normalize([p.name, p.category, ...p.benefits].join(' '));
+    const matchFilter = activeFilter === 'Tous' || (p.tags || [p.category]).includes(activeFilter);
+    const text = normalize([p.name, p.category, p.badge, p.shortBenefit, ...p.benefits].join(' '));
     const matchSearch = text.includes(normalize(searchTerm.trim()));
     return matchFilter && matchSearch;
   });
@@ -513,12 +914,18 @@ export default function Home() {
     } catch (e) {}
   }, [cart, loaded]);
 
-  const addToCart = (product) => {
+  const addToCart = (product, qty = 1) => {
     setCart((prev) => {
       const existing = prev.find((i) => i.id === product.id);
-      if (existing) return prev.map((i) => (i.id === product.id ? { ...i, quantity: i.quantity + 1 } : i));
-      return [...prev, { ...product, quantity: 1 }];
+      if (existing) return prev.map((i) => (i.id === product.id ? { ...i, quantity: i.quantity + qty } : i));
+      return [...prev, { ...toCartItem(product), quantity: qty }];
     });
+  };
+
+  // Depuis la fenêtre d'aperçu : ajoute la quantité choisie puis montre le panier
+  const addFromModal = (product, qty) => {
+    addToCart(product, qty);
+    setTimeout(() => setShowCart(true), 320);
   };
 
   const removeFromCart = (id) => setCart((prev) => prev.filter((i) => i.id !== id));
@@ -527,6 +934,17 @@ export default function Home() {
     if (quantity <= 0) removeFromCart(id);
     else setCart((prev) => prev.map((i) => (i.id === id ? { ...i, quantity } : i)));
   };
+
+  const openPreview = (product) => setSelected(product);
+  const openOnKey = (e, product) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      openPreview(product);
+    }
+  };
+
+  // Mode de la fenêtre d'aperçu : commande / pré-lancement / WhatsApp seulement
+  const modalMode = ordersOpen ? 'order' : IS_PRELAUNCH ? 'prelaunch' : 'whatsapp';
 
   const cartTotal = cart.reduce((sum, i) => sum + i.price * i.quantity, 0);
   const cartCount = cart.reduce((sum, i) => sum + i.quantity, 0);
@@ -745,7 +1163,7 @@ export default function Home() {
         <div className="section-title">
           <h3>Nos Produits</h3>
           <div className="divider" />
-          <p>Huiles naturelles et soins pour vos cheveux et votre peau. Cliquez sur le bouton WhatsApp si vous avez des préoccupations.</p>
+          <p>Huiles naturelles et soins pour vos cheveux et votre peau. Cliquez sur un produit pour voir les détails, ou sur le bouton WhatsApp si vous avez des préoccupations.</p>
         </div>
         {!ordersOpen && (
           <p style={{ textAlign: 'center', maxWidth: '560px', margin: '-1rem auto 2rem', background: '#f5effe', color: '#5b21b6', padding: '0.8rem 1rem', borderRadius: '0.8rem', fontSize: '0.92rem', fontWeight: 600 }}>
@@ -773,17 +1191,34 @@ export default function Home() {
         <div className="grid">
           {filtered.map((product) => (
             <div key={product.id} className="card">
-              <div className="card-visual">
+              <div
+                className="card-visual"
+                role="button"
+                tabIndex={0}
+                aria-label={`Aperçu rapide : ${product.name}`}
+                onClick={() => openPreview(product)}
+                onKeyDown={(e) => openOnKey(e, product)}
+              >
                 <ProductImage product={product} />
+                {product.badge && <span className="card-badge">{product.badge}</span>}
+                <span className="card-peek">Aperçu rapide</span>
               </div>
               <div className="card-body">
                 <span className="tag">{product.category}</span>
-                <h4>{product.name}</h4>
-                <ul>
-                  {product.benefits.slice(0, 3).map((b, i) => (
-                    <li key={i}>{b}</li>
-                  ))}
-                </ul>
+                <h4
+                  className="card-title"
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => openPreview(product)}
+                  onKeyDown={(e) => openOnKey(e, product)}
+                >
+                  {product.name}
+                </h4>
+                {product.volume && <p className="card-volume">{product.volume}</p>}
+                <p className="card-short">{product.shortBenefit}</p>
+                <button type="button" className="card-link" onClick={() => openPreview(product)}>
+                  Voir les détails →
+                </button>
                 <div className="card-foot">
                   <span className="price">{product.price.toLocaleString('fr-FR')} F</span>
                   {ordersOpen ? (
@@ -858,6 +1293,18 @@ export default function Home() {
         <MessageCircle size={28} />
       </a>
 
+      {/* Fenêtre d'aperçu rapide d'un produit */}
+      {selected && (
+        <ProductModal
+          key={selected.id}
+          product={selected}
+          mode={modalMode}
+          whatsappNumber={WHATSAPP_NUMBER}
+          onClose={() => setSelected(null)}
+          onAdd={addFromModal}
+        />
+      )}
+
       {/* Panier */}
       {showCart && (
         <div className="overlay" onClick={() => setShowCart(false)}>
@@ -877,7 +1324,7 @@ export default function Home() {
                   {cart.map((item) => (
                     <div key={item.id} style={{ borderBottom: '1px solid #eee6fb', paddingBottom: '1rem', marginBottom: '1rem' }}>
                       <h4 style={{ fontWeight: 600, fontSize: '0.95rem', color: '#1a0f2e' }}>{item.name}</h4>
-                      {item.detail && <p style={{ fontSize: '0.8rem', color: '#6b6080', marginTop: '0.15rem' }}>{item.detail}</p>}
+                      {(item.detail || item.volume) && <p style={{ fontSize: '0.8rem', color: '#6b6080', marginTop: '0.15rem' }}>{item.detail || item.volume}</p>}
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: '0.5rem' }}>
                         <button className="qty-btn" onClick={() => updateQuantity(item.id, item.quantity - 1)}>−</button>
                         <span style={{ padding: '0 0.5rem' }}>{item.quantity}</span>

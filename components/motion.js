@@ -6,6 +6,8 @@ import React, { useEffect, Fragment } from 'react';
 // - Tout le contenu est VISIBLE par défaut : si un script ne se charge pas ou si une erreur survient,
 //   le site reste complet et lisible (rien ne reste caché ou à demi-transparent).
 // - Tout est désactivé si le visiteur a réglé son appareil sur « réduire les animations ».
+// - L'instance Lenis est exposée dans window.__lenis : la fenêtre d'aperçu produit s'en sert
+//   pour bloquer le défilement de la page (lenis.stop() / lenis.start()).
 // ---------------------------------------------------------------------------
 
 const motionCss = `
@@ -103,12 +105,15 @@ function setup(undo) {
     easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
     smoothWheel: true,
   });
+  // Exposé pour la fenêtre d'aperçu produit (window.__lenis.stop() / .start())
+  window.__lenis = lenis;
   lenis.on('scroll', ScrollTrigger.update);
   const tick = (time) => lenis.raf(time * 1000);
   gsap.ticker.add(tick);
   gsap.ticker.lagSmoothing(0);
   undo.push(() => {
     gsap.ticker.remove(tick);
+    if (window.__lenis === lenis) window.__lenis = null;
     lenis.destroy();
   });
 
