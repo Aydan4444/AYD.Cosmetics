@@ -12,9 +12,18 @@ const DELIVERY_APP = 'Yango';
 // Colle ici l'adresse qui finit par /exec (laisse '' pour désactiver).
 const SHEET_URL = 'https://script.google.com/macros/s/AKfycbytw2zahrBNZmuk_yVl28RPsXDHR5EiQwhouRCLK88t7heaHLGljQrF_KwuoNzP-nI/exec';
 
-const BRAND = 'AYD.Cosmetics';
-// Nom utilisé dans le message WhatsApp pré-rempli de la fenêtre d'aperçu
-const BRAND_SPOKEN = 'AYD Cosmetics';
+// Nom de marque utilisé PARTOUT (textes, messages WhatsApp, titres)
+const BRAND = 'AYD Cosmetics';
+
+// ============================================================================
+// 🔧 RÉGLAGES À PERSONNALISER (FAQ + réseaux sociaux)
+// ============================================================================
+// Délais de livraison affichés dans la FAQ (modifie-les selon la réalité)
+const FAQ_DELAY_ABIDJAN = '24 à 48 h';
+const FAQ_DELAY_COUNTRY = '2 à 4 jours';
+// Réseaux sociaux du pied de page (laisse '' pour masquer une icône)
+const INSTAGRAM_URL = 'https://www.instagram.com/';
+const TIKTOK_URL = 'https://www.tiktok.com/';
 
 // ============================================================================
 // 🔧 FENÊTRE D'APERÇU PRODUIT : MODE PRÉ-LANCEMENT
@@ -35,6 +44,7 @@ const IS_PRELAUNCH = true;
 //  - shortBenefit  : une ligne d'accroche sur la carte
 //  - benefits      : 3 bienfaits clés  |  ingredients : ingrédients principaux  |  usage : conseils d'utilisation
 // ⚠️ À VÉRIFIER avec les étiquettes de tes produits : volumes des huiles (60 ml), ingrédients et conseils d'utilisation.
+// ⚠️ Lait Clairmen (id 13) et Gel douche Clairmen (id 14) : contenance « 250 ml » = valeur provisoire à corriger.
 // ============================================================================
 const products = [
   {
@@ -134,16 +144,18 @@ const products = [
     usage: 'Masser sur cheveux mouillés, laisser poser 1 à 2 minutes, puis rincer abondamment. Renouveler si besoin. Éviter le contact avec les yeux.',
   },
   {
+    // ⚠️ Contenance provisoire : corrige "250 ml" selon l'étiquette du produit
     id: 13, name: 'Lait Clairmen pour homme', category: 'Peau', tags: ['Peau', 'Corps'], price: 1500,
-    image: '/produits/13', badge: 'Pour homme', volume: '', emoji: '🧴',
+    image: '/produits/13', badge: 'Pour homme', volume: '250 ml', emoji: '🧴',
     shortBenefit: 'Hydrate et harmonise le teint des hommes.',
     benefits: ['Hydrate et protège la peau', 'Harmonise le teint et aide à atténuer les taches', 'Texture non grasse, absorption rapide'],
     ingredients: "Voir la liste complète sur l'emballage.",
     usage: "Appliquer sur peau propre et sèche, visage et corps, en massant jusqu'à absorption. Éviter le contour des yeux.",
   },
   {
+    // ⚠️ Contenance provisoire : corrige "250 ml" selon l'étiquette du produit
     id: 14, name: 'Gel douche Clairmen pour homme', category: 'Corps', tags: ['Peau', 'Corps'], price: 1000,
-    image: '/produits/14', badge: 'Pour homme', volume: '', emoji: '🚿',
+    image: '/produits/14', badge: 'Pour homme', volume: '250 ml', emoji: '🚿',
     shortBenefit: "Gel douche qui cible le teint terne et l'éclat de la peau.",
     benefits: ["Agit sur l'éclat de la peau des hommes", 'Cible le teint terne et les irrégularités', 'Hydrate intensément la peau'],
     ingredients: "Voir la liste complète sur l'emballage.",
@@ -210,6 +222,7 @@ const emptyInfo = { name: '', phone: '', zone: '', address: '', paymentMethod: '
 const filters = ['Tous', 'Cheveux', 'Peau', 'Corps'];
 
 // Packs : items = numéros des huiles incluses (voir la liste products), price = prix du pack en FCFA
+// routine = conseil d'utilisation affiché dans la fenêtre du pack
 const packs = [
   {
     id: 'pack-1',
@@ -219,6 +232,11 @@ const packs = [
     compo: 'Fenugrec + chébé + ricin',
     price: 4500,
     tagline: 'Le combo pour aider à limiter la casse, favoriser la repousse des bords et la longueur de vos cheveux crépus ou frisés.',
+    routine: [
+      'Massez le cuir chevelu et les bords avec quelques gouttes de fenugrec, 1 à 2 fois par semaine.',
+      'Appliquez le chébé sur les longueurs et les pointes pour limiter la casse.',
+      'Terminez avec un peu de ricin sur les zones clairsemées. Laissez poser 30 minutes à 1 heure avant le shampoing.',
+    ],
   },
   {
     id: 'pack-2',
@@ -228,6 +246,11 @@ const packs = [
     compo: 'Nila bleu + akpi',
     price: 4000,
     tagline: "L'alliance du nila bleu, pour aider à unifier le teint et atténuer les taches, et de l'akpi, pour nourrir et raffermir la peau du corps.",
+    routine: [
+      'Le soir, appliquez une petite quantité de nila bleu sur les zones à unifier (évitez le contour des yeux).',
+      "Après la douche, réchauffez quelques gouttes d'akpi entre vos mains et massez le corps sur peau encore légèrement humide.",
+      'Faites un test sur une petite zone avant la première utilisation.',
+    ],
   },
   {
     id: 'pack-3',
@@ -237,6 +260,11 @@ const packs = [
     compo: 'Amande douce + argan + carotte',
     price: 4000,
     tagline: "Le kit complet pour hydrater le cuir chevelu, apporter de l'éclat au visage et garder une peau pleine de vitalité au quotidien.",
+    routine: [
+      "Amande douce : massez quelques gouttes sur le cuir chevelu et les longueurs, ou sur la peau après la douche.",
+      "Argan : une petite quantité sur les pointes des cheveux et sur le visage pour apporter de l'éclat.",
+      "Carotte : quelques gouttes sur le visage et le corps pour la vitalité de la peau (ne remplace pas une crème solaire).",
+    ],
   },
 ];
 
@@ -253,6 +281,41 @@ const toCartItem = (p) => ({ id: p.id, name: p.name, price: p.price, volume: p.v
 const normalize = (text) =>
   text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
+const formatPrice = (n) => `${n.toLocaleString('fr-FR')} F`.replace(/[\u202f\u00a0]/g, ' ');
+
+// Avant l'ouverture, les commandes sont bloquées pour les visiteurs.
+// Pour tester toi-même : ajoute ?test=ayd2026 à l'adresse du site (change ce code si tu veux).
+const PREVIEW_CODE = 'ayd2026';
+
+// Date d'ouverture : 15 décembre 2026 à 00h00 (Abidjan = heure GMT). Mois : 0 = janvier ... 11 = décembre
+const LAUNCH_DATE = Date.UTC(2026, 11, 15, 0, 0, 0);
+const LAUNCH_LABEL = '15 décembre';
+
+// Tarifs de livraison affichés dans la FAQ (calculés à partir de deliveryZones ci-dessus)
+const abidjanFees = deliveryZones.filter((z) => typeof z.fee === 'number').map((z) => z.fee);
+const FEE_MIN = Math.min(...abidjanFees);
+const FEE_MAX = Math.max(...abidjanFees);
+const countryZone = deliveryZones.find((z) => z.fee === null);
+
+const faqItems = [
+  {
+    q: "Quels sont les délais et tarifs de livraison à Abidjan et à l'intérieur du pays ?",
+    a: `À Abidjan, la livraison se fait en ${FAQ_DELAY_ABIDJAN} via ${DELIVERY_APP}, pour ${formatPrice(FEE_MIN)} à ${formatPrice(FEE_MAX)} selon votre commune (le tarif exact s'affiche au moment de la commande). À l'intérieur du pays, comptez ${FAQ_DELAY_COUNTRY} et des frais de ${countryZone && countryZone.feeRange ? countryZone.feeRange : 'livraison à confirmer'}, confirmés avec vous sur WhatsApp avant l'envoi.`,
+  },
+  {
+    q: 'Quels moyens de paiement acceptez-vous ?',
+    a: "Vous pouvez payer par Wave, Orange Money ou Moov Money, ou en espèces à la livraison. Pour le Mobile Money, il suffit de nous envoyer la référence de la transaction (ou une capture d'écran) sur WhatsApp. Pour les espèces, vous réglez directement au livreur à la réception.",
+  },
+  {
+    q: 'Vos huiles sont-elles 100 % naturelles et adaptées à tous types de cheveux et de peaux ?',
+    a: "Nos huiles sont des huiles végétales et la liste des ingrédients figure sur chaque fiche produit et sur l'étiquette. Elles conviennent à la plupart des types de cheveux et de peaux, mais chaque peau est différente : faites toujours un test sur une petite zone avant la première utilisation. En cas de doute (peau sensible, allergie), écrivez-nous sur WhatsApp, nous vous conseillons.",
+  },
+  {
+    q: `Comment fonctionne la pré-réservation avant l'ouverture du ${LAUNCH_LABEL} ?`,
+    a: `Parcourez nos soins, ouvrez la fiche du produit ou du pack qui vous intéresse et cliquez sur « Réserver sur WhatsApp » : votre message est déjà rédigé, il ne reste qu'à l'envoyer. Vous pouvez aussi laisser votre numéro dans le compte à rebours pour être prévenu(e) dès l'ouverture, avec un accès prioritaire. Le ${LAUNCH_LABEL}, nous confirmons votre réservation et finalisons paiement et livraison avec vous.`,
+  },
+];
+
 const css = `
   :root {
     --violet: #7c3aed;
@@ -261,6 +324,8 @@ const css = `
     --lilac: #f5effe;
     --gold: #d4af37;
     --text: #2b2140;
+    /* Fond violet foncé des photos produits : ajuste cette valeur si besoin (pipette sur une photo) */
+    --photo-bg: #1f0f3d;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html { scroll-behavior: smooth; }
@@ -278,7 +343,7 @@ const css = `
   .lenis.lenis-stopped { overflow: hidden; }
 
   /* Les ancres ne passent pas sous l'en-tête fixe */
-  #top, #packs, #produits, #commander, #ouverture { scroll-margin-top: 76px; }
+  #top, #packs, #produits, #commander, #ouverture, #faq { scroll-margin-top: 76px; }
 
   @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
   @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
@@ -295,7 +360,6 @@ const css = `
   .header-inner { max-width: 1200px; margin: 0 auto; padding: 0.9rem 1rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
   .logo { display: flex; align-items: center; gap: 0.9rem; text-decoration: none; min-width: 0; }
   .logo-img { height: 56px; width: auto; display: block; }
-  .hero-logo { height: 130px; width: auto; display: block; margin: 0 auto 1.2rem; }
   .logo-name { font-size: 1.5rem; font-weight: 700; color: white; letter-spacing: 0.02em; }
   .logo-name span { color: var(--gold); }
   .logo-sub { font-size: 0.65rem; color: #c9a8e0; letter-spacing: 0.18em; text-transform: uppercase; }
@@ -313,10 +377,10 @@ const css = `
     display: flex; align-items: center; justify-content: center; animation: pop 0.3s ease;
   }
 
-  /* ---------- Hero : visible immédiatement (aucun opacity: 0 au départ) ---------- */
+  /* ---------- Hero : visible immédiatement, plus léger (le logo est déjà dans l'en-tête) ---------- */
   .hero {
     position: relative; overflow: hidden; color: white; text-align: center;
-    padding: 5rem 1.25rem 6rem;
+    padding: 4rem 1.25rem 6rem;
     background: radial-gradient(circle at 20% 20%, #7c3aed 0%, transparent 45%),
                 radial-gradient(circle at 85% 80%, #a855f7 0%, transparent 40%),
                 linear-gradient(135deg, #1a0f2e 0%, #3b1a78 100%);
@@ -340,10 +404,11 @@ const css = `
   .btn-violet:hover { background: var(--violet-dark); }
   .btn-outline { background: white; color: var(--violet); border: 2px solid var(--violet); }
 
-  .trust { max-width: 1000px; margin: -2.5rem auto 0; padding: 0 1rem; position: relative; z-index: 2; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
-  .trust-item { background: white; border-radius: 1rem; padding: 1.1rem 1.25rem; display: flex; align-items: center; gap: 0.9rem; box-shadow: 0 10px 30px rgba(59, 26, 120, 0.12); }
+  /* ---------- Cartes de réassurance : toujours visibles dès le chargement, même hauteur ---------- */
+  .trust { max-width: 1000px; margin: -2.5rem auto 0; padding: 0 1rem; position: relative; z-index: 2; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; align-items: stretch; opacity: 1 !important; transform: none !important; visibility: visible !important; }
+  .trust-item { background: white; border-radius: 1rem; padding: 1.1rem 1.25rem; min-height: 96px; height: 100%; display: flex; align-items: center; gap: 0.9rem; box-shadow: 0 10px 30px rgba(59, 26, 120, 0.12); opacity: 1 !important; transform: none !important; visibility: visible !important; }
   .trust-icon { width: 44px; height: 44px; border-radius: 50%; background: var(--lilac); color: var(--violet); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-  .trust-item strong { display: block; font-size: 0.95rem; }
+  .trust-item strong { display: block; font-size: 0.95rem; line-height: 1.3; }
   .trust-item span { font-size: 0.8rem; color: #6b6080; }
 
   .section { max-width: 1200px; margin: 0 auto; padding: 4rem 1rem 1rem; }
@@ -356,14 +421,14 @@ const css = `
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.5rem; }
   .card { background: white; border-radius: 1.25rem; overflow: hidden; box-shadow: 0 4px 16px rgba(59,26,120,0.08); transition: transform 0.3s, box-shadow 0.3s; display: flex; flex-direction: column; }
   .card:hover { transform: translateY(-6px); box-shadow: 0 18px 40px rgba(59,26,120,0.18); }
-  /* Image entière (jamais coupée) avec un peu d'espace autour. Cliquable : ouvre l'aperçu rapide */
-  .card-visual { position: relative; cursor: pointer; height: 220px; padding: 16px; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 3.5rem; background: linear-gradient(135deg, #ede1ff, #f9f3ff); }
+  /* Image entière (jamais coupée). Le fond reprend le violet foncé des photos : plus de bandes claires sur les côtés */
+  .card-visual { position: relative; cursor: pointer; height: 220px; padding: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 3.5rem; background: var(--photo-bg); }
   .card-visual img { width: 100%; height: 100%; object-fit: contain; display: block; transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
   .card:hover .card-visual img { transform: scale(1.06); }
   .card-visual:focus-visible, .card-title:focus-visible, .card-link:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
   .card-badge { position: absolute; top: 12px; left: 12px; background: var(--gold); color: var(--night); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.02em; padding: 0.28rem 0.65rem; border-radius: 999px; box-shadow: 0 3px 10px rgba(212,175,55,0.4); }
   /* Indice visuel au survol : « Aperçu rapide » */
-  .card-peek { position: absolute; left: 50%; bottom: 14px; transform: translate(-50%, 8px); background: rgba(26, 15, 46, 0.88); color: #fff; font-size: 0.78rem; font-weight: 600; padding: 0.4rem 0.9rem; border-radius: 999px; opacity: 0; transition: opacity 0.25s ease, transform 0.25s ease; pointer-events: none; white-space: nowrap; }
+  .card-peek { position: absolute; left: 50%; bottom: 14px; transform: translate(-50%, 8px); background: rgba(26, 15, 46, 0.88); color: #fff; font-size: 0.78rem; font-weight: 600; padding: 0.4rem 0.9rem; border-radius: 999px; opacity: 0; transition: opacity 0.25s ease, transform 0.25s ease; pointer-events: none; white-space: nowrap; border: 1px solid rgba(212,175,55,0.4); }
   .card:hover .card-peek, .card-visual:focus-visible .card-peek { opacity: 1; transform: translate(-50%, 0); }
   .card-body { padding: 1.1rem 1.25rem 1.25rem; display: flex; flex-direction: column; flex: 1; }
   .tag { align-self: flex-start; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.05em; color: var(--violet); background: var(--lilac); padding: 0.25rem 0.7rem; border-radius: 999px; margin-bottom: 0.7rem; }
@@ -378,22 +443,58 @@ const css = `
   .card-foot { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin-top: auto; min-height: 46px; }
   .price { font-size: 1.4rem; font-weight: 700; color: var(--violet); }
 
-  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; }
-  .step { text-align: center; padding: 1.5rem 1rem; }
-  .step-num { width: 52px; height: 52px; margin: 0 auto 1rem; border-radius: 50%; background: var(--night); color: var(--gold); font-family: 'Playfair Display', serif; font-size: 1.5rem; display: flex; align-items: center; justify-content: center; }
+  /* 18e carte : conseil personnalisé (équilibre la grille) */
+  .card-advice { background: linear-gradient(145deg, #1a0f2e, #4c1d95); color: white; border: 1px solid rgba(212,175,55,0.45); justify-content: center; text-align: center; padding: 2rem 1.4rem; gap: 0.8rem; align-items: center; }
+  .card-advice:hover { transform: translateY(-6px); }
+  .card-advice-icon { width: 60px; height: 60px; border-radius: 50%; background: rgba(212,175,55,0.15); color: var(--gold); display: flex; align-items: center; justify-content: center; }
+  .card-advice h4 { color: white; font-size: 1.35rem; margin-bottom: 0; }
+  .card-advice p { color: #e9d8fd; font-size: 0.92rem; line-height: 1.5; }
+  .card-advice .btn { margin-top: 0.4rem; }
+
+  /* ---------- Comment commander : cercles reliés par une ligne dorée (desktop) ---------- */
+  .steps { position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; }
+  .step { position: relative; z-index: 1; text-align: center; padding: 1.5rem 1rem; }
+  .step-num { position: relative; z-index: 1; width: 52px; height: 52px; margin: 0 auto 1rem; border-radius: 50%; background: var(--night); color: var(--gold); font-family: 'Playfair Display', serif; font-size: 1.5rem; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 6px #faf8ff; }
   .step h4 { margin-bottom: 0.4rem; color: var(--night); }
   .step p { font-size: 0.9rem; color: #6b6080; line-height: 1.5; }
+  @media (min-width: 800px) {
+    .steps { grid-template-columns: repeat(3, 1fr); }
+    .steps::before { content: ''; position: absolute; z-index: 0; top: calc(1.5rem + 26px); left: 16.66%; right: 16.66%; height: 1px; background: var(--gold); }
+  }
+
+  /* ---------- FAQ (accordéon fluide) ---------- */
+  .faq { max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: 0.8rem; }
+  .faq-item { background: white; border: 1px solid #eadffb; border-radius: 1rem; box-shadow: 0 4px 14px rgba(59,26,120,0.06); transition: border-color 0.25s, box-shadow 0.25s; }
+  .faq-item.open { border-color: var(--gold); box-shadow: 0 10px 26px rgba(59,26,120,0.12); }
+  .faq-q { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.05rem 1.25rem; background: none; border: none; cursor: pointer; text-align: left; font-family: inherit; font-weight: 600; font-size: 1rem; color: var(--night); line-height: 1.4; }
+  .faq-q:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 1rem; }
+  .faq-icon { flex-shrink: 0; width: 30px; height: 30px; border-radius: 50%; background: var(--lilac); color: var(--violet); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; font-weight: 700; transition: transform 0.3s ease, background 0.3s; }
+  .faq-item.open .faq-icon { transform: rotate(45deg); background: var(--gold); color: var(--night); }
+  .faq-a { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.35s ease; }
+  .faq-item.open .faq-a { grid-template-rows: 1fr; }
+  .faq-a-inner { overflow: hidden; }
+  .faq-a-inner p { padding: 0 1.25rem 1.2rem; color: #4b4260; font-size: 0.95rem; line-height: 1.65; }
 
   .cta { margin: 4rem auto 0; max-width: 1000px; padding: 0 1rem; }
   .cta-box { background: linear-gradient(135deg, #1a0f2e, #4c1d95); color: white; border-radius: 1.5rem; padding: 3rem 1.5rem; text-align: center; }
   .cta-box h3 { font-size: clamp(1.5rem, 4vw, 2.1rem); margin-bottom: 0.8rem; }
   .cta-box p { color: #e9d8fd; margin-bottom: 1.5rem; }
 
-  .footer { margin-top: 4rem; background: var(--night); color: #c9a8e0; text-align: center; padding: 2.5rem 1rem; }
+  /* ---------- Footer enrichi ---------- */
+  .footer { margin-top: 4rem; background: var(--night); color: #c9a8e0; text-align: center; padding: 2.5rem 1rem 2rem; }
   .footer .logo-name { display: block; margin-bottom: 0.4rem; }
   .footer p { font-size: 0.85rem; margin-top: 0.4rem; }
   .footer-link { color: #e9d8fd; text-decoration: underline; text-underline-offset: 3px; transition: color 0.2s; }
   .footer-link:hover { color: var(--gold); }
+  .footer-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem 1.6rem; margin: 1.4rem 0 1rem; }
+  .footer-nav a { color: #e9d8fd; text-decoration: none; font-weight: 600; font-size: 0.92rem; transition: color 0.2s; }
+  .footer-nav a:hover { color: var(--gold); }
+  .footer-pay { display: inline-block; margin: 0.6rem 0 1rem; padding: 0.55rem 1.1rem; border: 1px solid rgba(212,175,55,0.4); border-radius: 999px; font-size: 0.82rem; color: #e9d8fd; }
+  .footer-pay strong { color: var(--gold); font-weight: 600; }
+  .socials { display: flex; justify-content: center; gap: 0.8rem; margin: 0.4rem 0 1.2rem; }
+  .social { width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(212,175,55,0.45); color: #e9d8fd; display: flex; align-items: center; justify-content: center; text-decoration: none; transition: background 0.2s, color 0.2s, transform 0.2s; }
+  .social:hover { background: var(--gold); color: var(--night); transform: translateY(-2px); }
+  .footer-sep { height: 1px; background: rgba(212,175,55,0.2); max-width: 520px; margin: 1.2rem auto 0; }
 
   .overlay { position: fixed; inset: 0; background: rgba(26,15,46,0.6); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 1rem; z-index: 60; animation: fadeIn 0.2s ease; }
   @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
@@ -420,22 +521,25 @@ const css = `
   .wa-float { position: fixed; right: 1rem; bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); z-index: 40; width: 58px; height: 58px; border-radius: 50%; background: #25D366; color: white; display: flex; align-items: center; justify-content: center; text-decoration: none; box-shadow: 0 8px 24px rgba(37,211,102,0.45); animation: pulse 2.5s infinite; transition: transform 0.2s; }
   .wa-float:hover { transform: scale(1.08); }
 
-  /* ---------- Packs ---------- */
+  /* ---------- Packs (cartes cliquables) ---------- */
   .packs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1.8rem 1.5rem; }
-  .pack-card { position: relative; background: linear-gradient(180deg, #ffffff, #fbf7ff); border: 2px solid var(--gold); border-radius: 1.25rem; padding: 1.7rem 1.3rem 1.3rem; box-shadow: 0 8px 26px rgba(59,26,120,0.12); display: flex; flex-direction: column; gap: 0.7rem; transition: transform 0.3s, box-shadow 0.3s; }
+  .pack-card { position: relative; cursor: pointer; background: linear-gradient(180deg, #ffffff, #fbf7ff); border: 2px solid var(--gold); border-radius: 1.25rem; padding: 1.7rem 1.3rem 1.3rem; box-shadow: 0 8px 26px rgba(59,26,120,0.12); display: flex; flex-direction: column; gap: 0.7rem; transition: transform 0.3s, box-shadow 0.3s; }
   .pack-card:hover { transform: translateY(-6px); box-shadow: 0 18px 40px rgba(59,26,120,0.2); }
+  .pack-card:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
   .pack-card h4 { font-family: 'Playfair Display', Georgia, serif; font-size: 1.3rem; line-height: 1.3; color: var(--night); }
   .pack-badge { position: absolute; top: -14px; right: 16px; background: var(--gold); color: var(--night); font-size: 0.75rem; font-weight: 700; padding: 0.35rem 0.85rem; border-radius: 999px; box-shadow: 0 4px 12px rgba(212,175,55,0.4); }
   .pack-thumbs { display: flex; gap: 0.6rem; }
-  .pack-thumb { width: 76px; height: 76px; padding: 5px; border-radius: 0.8rem; overflow: hidden; background: var(--lilac); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; }
+  .pack-thumb { width: 76px; height: 76px; border-radius: 0.8rem; overflow: hidden; background: var(--photo-bg); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; }
   .pack-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; transition: transform 0.4s ease; }
   .pack-card:hover .pack-thumb img { transform: scale(1.08); }
   .pack-compo { font-weight: 600; font-size: 0.9rem; color: var(--violet); }
   .pack-tagline { font-size: 0.88rem; color: #4b4260; line-height: 1.5; flex: 1; }
+  .pack-more { font-size: 0.88rem; font-weight: 700; color: var(--violet); transition: transform 0.25s, color 0.25s; align-self: flex-start; }
+  .pack-card:hover .pack-more { color: var(--violet-dark); transform: translateX(4px); }
   .pack-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 0.6rem; margin-top: auto; padding-top: 0.3rem; }
   .pack-old { display: block; text-decoration: line-through; color: #8b7fa3; font-size: 0.9rem; }
 
-  /* ---------- Fenêtre d'aperçu rapide d'un produit ---------- */
+  /* ---------- Fenêtres d'aperçu (produit et pack) ---------- */
   .qv-overlay { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; padding: 1rem; background: rgba(26, 15, 46, 0.55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
   .qv-card { position: relative; width: min(980px, 100%); max-height: min(92vh, 760px); display: grid; grid-template-columns: 1fr 1.05fr; background: #fff; border-radius: 1.5rem; overflow: hidden; box-shadow: 0 30px 80px rgba(26, 15, 46, 0.45); }
   .qv-close { position: absolute; top: 14px; right: 14px; z-index: 3; width: 40px; height: 40px; border-radius: 50%; border: none; background: rgba(255, 255, 255, 0.92); color: var(--night); display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 14px rgba(26, 15, 46, 0.2); transition: transform 0.2s, background 0.2s; }
@@ -450,6 +554,7 @@ const css = `
   .qv-title { font-family: 'Playfair Display', Georgia, serif; font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.2; color: var(--night); padding-right: 2.5rem; }
   .qv-meta { display: flex; align-items: baseline; gap: 0.8rem; margin: 0.6rem 0 0.4rem; flex-wrap: wrap; }
   .qv-price { font-size: 1.9rem; font-weight: 700; color: var(--violet); }
+  .qv-old { font-size: 1.05rem; text-decoration: line-through; color: #8b7fa3; }
   .qv-vol { font-size: 0.85rem; font-weight: 600; color: #6b6080; background: #f3eefb; padding: 0.2rem 0.7rem; border-radius: 999px; }
   .qv-short { color: #4b4260; line-height: 1.5; font-size: 0.95rem; }
   .qv-tabs { display: flex; gap: 0.3rem; border-bottom: 1px solid #eee6fb; margin: 1.1rem 0 0.9rem; }
@@ -476,6 +581,19 @@ const css = `
   .btn-wa:hover { background: #1fb957; }
   .qv-pre { margin-bottom: 0.8rem; padding: 0.65rem 0.9rem; background: #f5effe; color: #5b21b6; border-radius: 0.8rem; font-size: 0.85rem; font-weight: 600; }
 
+  /* Fenêtre d'un pack */
+  .pk-media { flex-direction: column; gap: 0.8rem; background: radial-gradient(circle at 30% 20%, #ffffff, #efe4ff 72%); }
+  .pk-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 0.8rem; width: 100%; margin-top: 1.4rem; }
+  .pk-shot { background: var(--photo-bg); border-radius: 1rem; aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 2.5rem; box-shadow: 0 12px 28px rgba(59, 26, 120, 0.25); }
+  .pk-shot img { width: 100%; height: 100%; object-fit: contain; display: block; box-shadow: none; border-radius: 0; max-height: none; }
+  .pk-h { font-family: 'Playfair Display', Georgia, serif; font-size: 1.1rem; color: var(--night); margin: 1rem 0 0.5rem; }
+  .pk-list { list-style: none; }
+  .pk-list li { display: flex; align-items: baseline; justify-content: space-between; gap: 0.8rem; padding: 0.5rem 0; border-bottom: 1px dashed #e4d8f7; font-size: 0.93rem; color: #3d3354; }
+  .pk-list li span:last-child { color: #8b7fa3; font-size: 0.8rem; white-space: nowrap; }
+  .pk-routine { list-style: none; counter-reset: pk; }
+  .pk-routine li { position: relative; counter-increment: pk; padding: 0 0 0.6rem 2rem; font-size: 0.92rem; line-height: 1.55; color: #3d3354; }
+  .pk-routine li::before { content: counter(pk); position: absolute; left: 0; top: 0; width: 1.4rem; height: 1.4rem; border-radius: 50%; background: var(--night); color: var(--gold); font-size: 0.75rem; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+
   /* Titres sur 2 lignes minimum : prix et boutons alignés d'une carte à l'autre */
   @media (min-width: 560px) {
     .card h4 { min-height: 2.6em; }
@@ -487,6 +605,8 @@ const css = `
     .qv-card { grid-template-columns: 1fr; max-height: 94vh; overflow-y: auto; border-radius: 1.4rem; }
     .qv-media { min-height: 0; height: 260px; padding: 1.2rem; }
     .qv-media img { max-height: 230px; }
+    .pk-media { height: auto; min-height: 0; padding: 1.2rem; }
+    .pk-gallery { margin-top: 0.8rem; }
     .qv-info { overflow: visible; padding: 1.3rem 1.2rem 1.5rem; }
     .qv-title { padding-right: 0; }
   }
@@ -497,8 +617,7 @@ const css = `
     .header-inner { padding: 0.7rem 0.75rem; gap: 0.5rem; }
     .nav { gap: 0.9rem; }
     .nav a { font-size: 0.82rem; }
-    .hero-logo { height: 100px; }
-    .hero { padding: 3.5rem 1rem 5rem; }
+    .hero { padding: 3rem 1rem 5rem; }
     .section { padding-top: 3rem; }
     .card-visual { height: 200px; }
   }
@@ -522,15 +641,26 @@ function ProductImage({ product }) {
   );
 }
 
-// Avant l'ouverture, les commandes sont bloquées pour les visiteurs.
-// Pour tester toi-même : ajoute ?test=ayd2026 à l'adresse du site (change ce code si tu veux).
-const PREVIEW_CODE = 'ayd2026';
+// ---------- Icônes réseaux sociaux (SVG intégrés : rien à installer) ----------
+function InstagramIcon({ size = 20 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="3" y="3" width="18" height="18" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.5" cy="6.5" r="0.6" fill="currentColor" />
+    </svg>
+  );
+}
+
+function TikTokIcon({ size = 20 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5" />
+    </svg>
+  );
+}
 
 // ---------- Bandeau « Ouverture » : compte à rebours + liste d'attente ----------
-// Date d'ouverture : 15 décembre 2026 à 00h00 (Abidjan = heure GMT). Mois : 0 = janvier ... 11 = décembre
-const LAUNCH_DATE = Date.UTC(2026, 11, 15, 0, 0, 0);
-const LAUNCH_LABEL = '15 décembre';
-
 function getTimeLeft() {
   const diff = LAUNCH_DATE - Date.now();
   if (diff <= 0) return null;
@@ -546,8 +676,9 @@ const waitlistCss = `
   .wl { max-width: 1000px; margin: 3rem auto 0; padding: 0 1rem; }
   .wl-box { background: linear-gradient(135deg, #1a0f2e, #4c1d95); color: white; border-radius: 1.5rem; padding: 2.5rem 1.25rem; text-align: center; box-shadow: 0 18px 40px rgba(59,26,120,0.25); }
   .wl-eyebrow { display: inline-block; font-size: 0.72rem; letter-spacing: 0.25em; text-transform: uppercase; color: #d4af37; border: 1px solid rgba(212,175,55,0.5); padding: 0.35rem 0.9rem; border-radius: 999px; margin-bottom: 1rem; }
-  .wl-box h3 { font-size: clamp(1.6rem, 5vw, 2.4rem); margin-bottom: 0.6rem; }
-  .wl-box > p { color: #e9d8fd; max-width: 520px; margin: 0 auto 1.5rem; line-height: 1.5; }
+  .wl-box h3 { font-size: clamp(1.6rem, 5vw, 2.4rem); margin-bottom: 0.5rem; }
+  .wl-perk { display: inline-block; font-size: 0.92rem; font-weight: 600; color: #d4af37; margin-bottom: 0.9rem; }
+  .wl-box > p.wl-lead { color: #e9d8fd; max-width: 520px; margin: 0 auto 1.5rem; line-height: 1.5; }
   .wl-count { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.6rem; max-width: 420px; margin: 0 auto 1.8rem; }
   .wl-unit { background: rgba(255,255,255,0.08); border: 1px solid rgba(212,175,55,0.35); border-radius: 0.9rem; padding: 0.8rem 0.2rem; }
   .wl-unit strong { display: block; font-family: 'Playfair Display', Georgia, serif; font-size: clamp(1.4rem, 6vw, 2.1rem); color: #d4af37; line-height: 1; }
@@ -603,7 +734,7 @@ function WaitlistBanner({ sheetUrl = '', whatsappNumber = '' }) {
         }).catch(() => {});
       } catch (err) {}
     } else if (whatsappNumber) {
-      const msg = `Bonjour AYD.Cosmetics, je m'appelle ${name.trim()}. Prévenez-moi dès l'ouverture de la boutique (le ${LAUNCH_LABEL}).`;
+      const msg = `Bonjour ${BRAND}, je m'appelle ${name.trim()}. Prévenez-moi dès l'ouverture de la boutique (le ${LAUNCH_LABEL}).`;
       window.open(`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
@@ -626,7 +757,8 @@ function WaitlistBanner({ sheetUrl = '', whatsappNumber = '' }) {
       <div className="wl-box">
         <span className="wl-eyebrow">Bientôt disponible</span>
         <h3 className="serif">Ouverture le {LAUNCH_LABEL}</h3>
-        <p>Laissez votre numéro WhatsApp et soyez prévenu(e) dès l'ouverture de la boutique AYD.Cosmetics.</p>
+        <span className="wl-perk">⭐ Accès prioritaire dès l'ouverture le {LAUNCH_LABEL}</span>
+        <p className="wl-lead">Laissez votre numéro WhatsApp et soyez prévenu(e) dès l'ouverture de la boutique {BRAND}.</p>
 
         <div className="wl-count" aria-label="Compte à rebours avant l'ouverture">
           {units.map(([label, value]) => (
@@ -643,7 +775,7 @@ function WaitlistBanner({ sheetUrl = '', whatsappNumber = '' }) {
           <form className="wl-form" onSubmit={handleSubmit}>
             <input className="wl-hp" type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} />
             <input type="text" placeholder="Votre prénom" value={name} onChange={(e) => setName(e.target.value)} />
-            <input type="tel" placeholder="Votre numéro WhatsApp" value={phone} onChange={(e) => setPhone(e.target.value)} />
+            <input type="tel" placeholder="Votre numéro WhatsApp (ex. 07 00 00 00 00)" value={phone} onChange={(e) => setPhone(e.target.value)} />
             <button type="submit" className="btn btn-gold">🔔 Me prévenir</button>
           </form>
         )}
@@ -657,23 +789,19 @@ function WaitlistBanner({ sheetUrl = '', whatsappNumber = '' }) {
 }
 
 // ---------------------------------------------------------------------------
-// Fenêtre d'aperçu rapide d'un produit (animée avec GSAP, bloque Lenis pendant l'ouverture)
-// mode : 'order' (commandes ouvertes) | 'prelaunch' (avant l'ouverture) | 'whatsapp' (WhatsApp seulement)
+// Comportement commun aux fenêtres (produit et pack) :
+// ouverture/fermeture animées (GSAP), blocage de Lenis, touche Échap, focus
 // ---------------------------------------------------------------------------
-const formatPrice = (n) => `${n.toLocaleString('fr-FR')} F`.replace(/[\u202f\u00a0]/g, ' ');
+const prefersReduced = () =>
+  typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-function ProductModal({ product, mode, whatsappNumber, onClose, onAdd }) {
-  const [tab, setTab] = useState('benefits');
-  const [qty, setQty] = useState(1);
+function useModalBehavior(onClose) {
   const overlayRef = useRef(null);
   const cardRef = useRef(null);
   const closeBtnRef = useRef(null);
   const closingRef = useRef(false);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
-
-  const prefersReduced = () =>
-    typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Fermeture animée (puis démontage). Sans GSAP : fermeture immédiate.
   const requestClose = useCallback(() => {
@@ -719,7 +847,7 @@ function ProductModal({ product, mode, whatsappNumber, onClose, onAdd }) {
     };
   }, []);
 
-  // Touche Échap + focus sur la croix, puis retour du focus sur la carte d'origine
+  // Touche Échap + focus sur la croix, puis retour du focus sur l'élément d'origine
   useEffect(() => {
     const previous = document.activeElement;
     if (closeBtnRef.current) closeBtnRef.current.focus();
@@ -733,11 +861,23 @@ function ProductModal({ product, mode, whatsappNumber, onClose, onAdd }) {
     };
   }, [requestClose]);
 
+  return { overlayRef, cardRef, closeBtnRef, requestClose };
+}
+
+// ---------------------------------------------------------------------------
+// Fenêtre d'aperçu rapide d'un produit
+// mode : 'order' (commandes ouvertes) | 'prelaunch' (avant l'ouverture) | 'whatsapp' (WhatsApp seulement)
+// ---------------------------------------------------------------------------
+function ProductModal({ product, mode, whatsappNumber, onClose, onAdd }) {
+  const [tab, setTab] = useState('benefits');
+  const [qty, setQty] = useState(1);
+  const { overlayRef, cardRef, closeBtnRef, requestClose } = useModalBehavior(onClose);
+
   const total = product.price * qty;
   const volumeText = product.volume ? ` (${product.volume})` : '';
 
   const waLink = (reserve) => {
-    const message = `Bonjour ${BRAND_SPOKEN}, je souhaite ${reserve ? 'réserver' : 'commander'} : ${product.name}${volumeText} x${qty} — Total : ${formatPrice(total).replace(' F', '')} FCFA (hors livraison)`;
+    const message = `Bonjour ${BRAND}, je souhaite ${reserve ? 'réserver' : 'commander'} : ${product.name}${volumeText} x${qty} — Total : ${formatPrice(total).replace(' F', '')} FCFA (hors livraison)`;
     return `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
   };
 
@@ -868,6 +1008,163 @@ function ProductModal({ product, mode, whatsappNumber, onClose, onAdd }) {
   );
 }
 
+// ---------------------------------------------------------------------------
+// Fenêtre d'un pack : composition, économie, routine conseillée, réservation WhatsApp
+// ---------------------------------------------------------------------------
+function PackModal({ pack, mode, whatsappNumber, onClose, onAdd }) {
+  const { overlayRef, cardRef, closeBtnRef, requestClose } = useModalBehavior(onClose);
+
+  const included = pack.items.map((id) => products.find((p) => p.id === id)).filter(Boolean);
+  const value = included.reduce((sum, p) => sum + p.price, 0);
+  const saving = value - pack.price;
+  const reserve = mode !== 'order';
+
+  const message = `Bonjour ${BRAND}, je souhaite ${reserve ? 'réserver' : 'commander'} le ${pack.name} (${pack.compo}) — ${formatPrice(pack.price).replace(' F', '')} FCFA (hors livraison)`;
+  const waHref = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
+
+  const goToWaitlist = () => {
+    requestClose();
+    setTimeout(() => {
+      const el = document.getElementById('ouverture');
+      if (!el) return;
+      if (window.__lenis && typeof window.__lenis.scrollTo === 'function') window.__lenis.scrollTo(el, { offset: -84, duration: 1.2 });
+      else el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 380);
+  };
+
+  return (
+    <div
+      className="qv-overlay"
+      ref={overlayRef}
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) requestClose();
+      }}
+    >
+      <div
+        className="qv-card"
+        ref={cardRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="pk-title"
+        data-lenis-prevent="true"
+      >
+        <button type="button" className="qv-close" ref={closeBtnRef} onClick={requestClose} aria-label="Fermer la fenêtre du pack">
+          <X size={22} />
+        </button>
+
+        <div className="qv-media pk-media">
+          {saving > 0 && <span className="qv-badge">Économie de {formatPrice(saving)}</span>}
+          <div className="pk-gallery">
+            {included.map((p) => (
+              <div className="pk-shot" key={p.id} title={p.name}>
+                <ProductImage product={p} />
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="qv-info">
+          <span className="qv-cat">{pack.category}</span>
+          <h3 className="qv-title" id="pk-title">{pack.name}</h3>
+          <div className="qv-meta">
+            <span className="qv-price">{formatPrice(pack.price)}</span>
+            {saving > 0 && <span className="qv-old">{formatPrice(value)}</span>}
+          </div>
+          <p className="qv-short">{pack.tagline}</p>
+
+          <h4 className="pk-h">Soins inclus dans le pack</h4>
+          <ul className="pk-list">
+            {included.map((p) => (
+              <li key={p.id}>
+                <span>{p.name}</span>
+                <span>{p.volume || formatPrice(p.price)}</span>
+              </li>
+            ))}
+          </ul>
+
+          <h4 className="pk-h">Routine conseillée</h4>
+          <ol className="pk-routine">
+            {pack.routine.map((step, i) => (
+              <li key={i}>{step}</li>
+            ))}
+          </ol>
+          <p className="qv-note">Faites un test sur une petite zone avant la première utilisation. Ne remplace pas un avis médical.</p>
+
+          <div className="qv-buy">
+            {mode === 'prelaunch' && (
+              <p className="qv-pre">🔒 Les commandes ouvrent le {LAUNCH_LABEL}. Réservez dès maintenant ou laissez votre numéro pour être prévenu(e).</p>
+            )}
+            <div className="qv-actions">
+              {mode === 'order' && (
+                <button
+                  type="button"
+                  className="btn btn-violet"
+                  onClick={() => {
+                    onAdd({ id: pack.id, name: pack.name, price: pack.price, detail: pack.compo }, 1);
+                    requestClose();
+                  }}
+                >
+                  Ajouter au panier · {formatPrice(pack.price)}
+                </button>
+              )}
+              {mode === 'prelaunch' && (
+                <button type="button" className="btn btn-gold" onClick={goToWaitlist}>
+                  🔔 Me prévenir à l'ouverture
+                </button>
+              )}
+              <a className="btn btn-wa" href={waHref} target="_blank" rel="noreferrer">
+                <MessageCircle size={18} style={{ verticalAlign: '-3px', marginRight: '0.5rem' }} />
+                {reserve ? 'Réserver ce pack sur WhatsApp' : 'Commander ce pack sur WhatsApp'}
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// FAQ : accordéon fluide (un seul élément ouvert à la fois)
+// ---------------------------------------------------------------------------
+function FaqSection() {
+  const [openIndex, setOpenIndex] = useState(-1);
+  return (
+    <section className="section" id="faq">
+      <div className="section-title">
+        <h3>Questions fréquentes (FAQ)</h3>
+        <div className="divider" />
+        <p>Les réponses aux questions que l'on nous pose le plus souvent.</p>
+      </div>
+      <div className="faq">
+        {faqItems.map((item, i) => {
+          const open = openIndex === i;
+          return (
+            <div className={`faq-item ${open ? 'open' : ''}`} key={i}>
+              <button
+                type="button"
+                className="faq-q"
+                aria-expanded={open}
+                aria-controls={`faq-a-${i}`}
+                id={`faq-q-${i}`}
+                onClick={() => setOpenIndex(open ? -1 : i)}
+              >
+                <span>{item.q}</span>
+                <span className="faq-icon" aria-hidden="true">+</span>
+              </button>
+              <div className="faq-a" id={`faq-a-${i}`} role="region" aria-labelledby={`faq-q-${i}`}>
+                <div className="faq-a-inner">
+                  <p>{item.a}</p>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
 export default function Home() {
   useMotion();
   const [cart, setCart] = useState([]);
@@ -878,6 +1175,7 @@ export default function Home() {
   const [searchTerm, setSearchTerm] = useState('');
   const [activeFilter, setActiveFilter] = useState('Tous');
   const [selected, setSelected] = useState(null);
+  const [selectedPack, setSelectedPack] = useState(null);
   // Par défaut fermé : les commandes ne s'ouvrent qu'à la date d'ouverture (ou avec le code de test)
   const [ordersOpen, setOrdersOpen] = useState(false);
 
@@ -898,6 +1196,9 @@ export default function Home() {
     const matchSearch = text.includes(normalize(searchTerm.trim()));
     return matchFilter && matchSearch;
   });
+
+  // La 18e carte « conseil personnalisé » s'affiche quand toute la grille est visible
+  const showAdviceCard = activeFilter === 'Tous' && !searchTerm.trim();
 
   useEffect(() => {
     try {
@@ -922,7 +1223,7 @@ export default function Home() {
     });
   };
 
-  // Depuis la fenêtre d'aperçu : ajoute la quantité choisie puis montre le panier
+  // Depuis une fenêtre d'aperçu (produit ou pack) : ajoute la quantité choisie puis montre le panier
   const addFromModal = (product, qty) => {
     addToCart(product, qty);
     setTimeout(() => setShowCart(true), 320);
@@ -942,8 +1243,16 @@ export default function Home() {
       openPreview(product);
     }
   };
+  const openPack = (pack) => setSelectedPack(pack);
+  const openPackOnKey = (e, pack) => {
+    if (e.target !== e.currentTarget) return; // ne pas intercepter les touches des boutons internes
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      openPack(pack);
+    }
+  };
 
-  // Mode de la fenêtre d'aperçu : commande / pré-lancement / WhatsApp seulement
+  // Mode des fenêtres : commande / pré-lancement / WhatsApp seulement
   const modalMode = ordersOpen ? 'order' : IS_PRELAUNCH ? 'prelaunch' : 'whatsapp';
 
   const cartTotal = cart.reduce((sum, i) => sum + i.price * i.quantity, 0);
@@ -1056,9 +1365,9 @@ export default function Home() {
       {/* Header */}
       <header className="header">
         <div className="header-inner">
-          <a className="logo" href="#top" aria-label="AYD.Cosmetics, accueil">
-            <img className="logo-img" src="/logo-light.png" alt="AYD.Cosmetics" />
-            <span className="logo-sub">Aydan Cosmetics Soins capillaires &amp; soins de la peau</span>
+          <a className="logo" href="#top" aria-label={`${BRAND}, accueil`}>
+            <img className="logo-img" src="/logo-light.png" alt={BRAND} />
+            <span className="logo-sub">Soins capillaires &amp; soins de la peau</span>
           </a>
           <nav className="nav" aria-label="Navigation principale">
             <a href="#packs">Packs</a>
@@ -1074,14 +1383,13 @@ export default function Home() {
         </div>
       </header>
 
-      {/* Hero */}
+      {/* Hero (allégé : le logo est déjà dans l'en-tête) */}
       <section className="hero" id="top">
         <div className="hero-orbs" aria-hidden="true">
           <span className="hero-orb o1" />
           <span className="hero-orb o2" />
         </div>
         <div className="hero-inner">
-          <img className="hero-logo" src="/logo-light.png" alt="AYD.Cosmetics" />
           <span className="eyebrow">Cheveux &amp; peau</span>
           <h2>
             Sublimez vos cheveux et votre peau, <em>naturellement</em>
@@ -1093,7 +1401,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Réassurance */}
+      {/* Réassurance (visible immédiatement, 3 cartes de même hauteur) */}
       <div className="trust">
         <div className="trust-item">
           <div className="trust-icon"><Leaf size={22} /></div>
@@ -1101,7 +1409,7 @@ export default function Home() {
         </div>
         <div className="trust-item">
           <div className="trust-icon"><Smartphone size={22} /></div>
-          <div><strong>Paiement Mobile Money &amp; en espèces</strong><span>Orange, Moov et Wave</span></div>
+          <div><strong>Mobile Money &amp; espèces</strong><span>Wave, Orange Money, Moov Money</span></div>
         </div>
         <div className="trust-item">
           <div className="trust-icon"><Truck size={22} /></div>
@@ -1117,7 +1425,7 @@ export default function Home() {
         <div className="section-title">
           <h3>Nos Packs</h3>
           <div className="divider" />
-          <p>Associez plusieurs huiles et économisez sur votre commande.</p>
+          <p>Associez plusieurs huiles et économisez sur votre commande. Cliquez sur un pack pour voir les détails.</p>
         </div>
         <div className="packs-grid">
           {packs.map((pack) => {
@@ -1125,7 +1433,15 @@ export default function Home() {
             const value = included.reduce((sum, p) => sum + p.price, 0);
             const saving = value - pack.price;
             return (
-              <div className="pack-card" key={pack.id}>
+              <div
+                className="pack-card"
+                key={pack.id}
+                role="button"
+                tabIndex={0}
+                aria-label={`Voir le pack : ${pack.name}`}
+                onClick={() => openPack(pack)}
+                onKeyDown={(e) => openPackOnKey(e, pack)}
+              >
                 {saving > 0 && <span className="pack-badge">Économie de {formatF(saving)}</span>}
                 <span className="tag">{pack.category}</span>
                 <h4>{pack.name}</h4>
@@ -1138,18 +1454,25 @@ export default function Home() {
                 </div>
                 <p className="pack-compo">{pack.compo}</p>
                 <p className="pack-tagline">{pack.tagline}</p>
+                <span className="pack-more">Voir le pack →</span>
                 <div className="pack-foot">
                   <div>
                     {saving > 0 && <span className="pack-old">{formatF(value)}</span>}
                     <span className="price">{formatF(pack.price)}</span>
                   </div>
                   {ordersOpen ? (
-                    <button className="btn btn-violet" style={{ padding: '0.6rem 1.2rem', fontSize: '0.9rem' }}
-                      onClick={() => addToCart({ id: pack.id, name: pack.name, price: pack.price, detail: pack.compo })}>
+                    <button
+                      className="btn btn-violet"
+                      style={{ padding: '0.6rem 1.2rem', fontSize: '0.9rem' }}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        addToCart({ id: pack.id, name: pack.name, price: pack.price, detail: pack.compo });
+                      }}
+                    >
                       + Panier
                     </button>
                   ) : (
-                    <button className="btn" disabled style={{ padding: '0.6rem 1.2rem', fontSize: '0.9rem' }}>Bientôt</button>
+                    <button className="btn" disabled style={{ padding: '0.6rem 1.2rem', fontSize: '0.9rem' }} onClick={(e) => e.stopPropagation()}>Bientôt</button>
                   )}
                 </div>
               </div>
@@ -1234,6 +1557,24 @@ export default function Home() {
               </div>
             </div>
           ))}
+
+          {/* 18e carte : conseil personnalisé via WhatsApp */}
+          {showAdviceCard && (
+            <div className="card card-advice">
+              <div className="card-advice-icon"><MessageCircle size={28} /></div>
+              <h4 className="serif">Besoin d'un conseil personnalisé ?</h4>
+              <p>Dites-nous votre besoin (chute, taches, peau sèche...) et nous vous aidons à choisir le soin adapté.</p>
+              <a
+                className="btn btn-wa"
+                href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`Bonjour ${BRAND}, j'aimerais un conseil pour choisir mon soin.`)}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <MessageCircle size={18} style={{ verticalAlign: '-3px', marginRight: '0.5rem' }} />
+                Demander conseil sur WhatsApp
+              </a>
+            </div>
+          )}
         </div>
         {filtered.length === 0 && (
           <div className="empty">
@@ -1255,7 +1596,11 @@ export default function Home() {
           <div className="step">
             <div className="step-num">1</div>
             <h4>Choisissez</h4>
-            <p>Ajoutez vos produits préférés au panier.</p>
+            {ordersOpen ? (
+              <p>Ajoutez vos produits préférés au panier.</p>
+            ) : (
+              <p>Parcourez nos soins et pré-réservez sur WhatsApp en attendant l'ouverture du {LAUNCH_LABEL}.</p>
+            )}
           </div>
           <div className="step">
             <div className="step-num">2</div>
@@ -1269,6 +1614,9 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* FAQ */}
+      <FaqSection />
 
       {/* Appel à l'action */}
       <section className="cta">
@@ -1301,6 +1649,18 @@ export default function Home() {
           mode={modalMode}
           whatsappNumber={WHATSAPP_NUMBER}
           onClose={() => setSelected(null)}
+          onAdd={addFromModal}
+        />
+      )}
+
+      {/* Fenêtre d'un pack */}
+      {selectedPack && (
+        <PackModal
+          key={selectedPack.id}
+          pack={selectedPack}
+          mode={modalMode}
+          whatsappNumber={WHATSAPP_NUMBER}
+          onClose={() => setSelectedPack(null)}
           onAdd={addFromModal}
         />
       )}
@@ -1436,15 +1796,44 @@ export default function Home() {
         </div>
       )}
 
-      {/* Footer */}
+      {/* Footer enrichi */}
       <footer className="footer">
-        <img src="/logo-light.png" alt="AYD.Cosmetics" style={{ height: '90px', width: 'auto', display: 'block', margin: '0 auto 0.8rem' }} />
+        <img src="/logo-light.png" alt={BRAND} style={{ height: '90px', width: 'auto', display: 'block', margin: '0 auto 0.8rem' }} />
         <p>Soins capillaires &amp; soins de la peau par Aydan • CÔTE D'IVOIRE, Abidjan</p>
+
+        <nav className="footer-nav" aria-label="Liens rapides">
+          <a href="#packs">Packs</a>
+          <a href="#produits">Produits</a>
+          <a href="#commander">Commander</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+
+        <div className="footer-pay">
+          Paiements acceptés : <strong>Wave · Orange Money · Moov Money · Espèces</strong>
+        </div>
+
+        <div className="socials">
+          {INSTAGRAM_URL && (
+            <a className="social" href={INSTAGRAM_URL} target="_blank" rel="noreferrer" aria-label="Instagram">
+              <InstagramIcon />
+            </a>
+          )}
+          {TIKTOK_URL && (
+            <a className="social" href={TIKTOK_URL} target="_blank" rel="noreferrer" aria-label="TikTok">
+              <TikTokIcon />
+            </a>
+          )}
+          <a className="social" href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noreferrer" aria-label="WhatsApp">
+            <MessageCircle size={20} />
+          </a>
+        </div>
+
         <p>
           <a className="footer-link" href="mailto:aydancosmetics444@gmail.com">aydancosmetics444@gmail.com</a>
           {' • '}
           <a className="footer-link" href="tel:+2250152105101">0152105101</a>
         </p>
+        <div className="footer-sep" />
         <p>© {new Date().getFullYear()} {BRAND}. Tous droits réservés.</p>
       </footer>
 
