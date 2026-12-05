@@ -6,7 +6,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Leaf, Truck, Smartphone, MessageCircle } from 'lucide-react';
 import {
   BRAND, WHATSAPP_NUMBER, SHEET_URL, LAUNCH_LABEL,
-  products, packs, featuredProductIds, formatPrice,
+  products, packs, featuredProductIds, formatPrice, getPackPricing,
 } from '../lib/data';
 import { useReveals, useIsoLayoutEffect, reducedMotion } from '../lib/motion';
 import { MaskTitle, SectionHead } from '../components/ui';
@@ -29,6 +29,8 @@ const marqueeItems = [
 const byId = (id) => products.find((p) => p.id === id);
 const heroProducts = [byId(7), byId(3), byId(2)].filter(Boolean);
 const minPrice = Math.min(...products.map((p) => p.price));
+const orderPack = packs[0];
+const orderPricing = getPackPricing(orderPack);
 
 // Arguments du scrollytelling (le visuel épinglé change avec l'étape active)
 const storySteps = [
@@ -205,7 +207,7 @@ export default function Home() {
       </div>
 
       {/* ---------- Réassurance ---------- */}
-      <div className="container">
+      <div className="container trust-wrap">
         <div className="trust">
           <div className="trust-item glass" data-reveal>
             <div className="trust-icon"><Leaf size={22} /></div>
@@ -244,7 +246,26 @@ export default function Home() {
                     })}
                   </div>
                 ) : (
-                  <div className="story-big"><MessageCircle size={120} strokeWidth={1.2} /></div>
+                  <div className="story-order">
+                    <div className="so-head">
+                      <span>Votre réservation</span>
+                      <span className="so-chip">WhatsApp</span>
+                    </div>
+                    <div className="so-pack">
+                      <strong>{orderPack.name}</strong>
+                      <span>{orderPack.compo}</span>
+                    </div>
+                    <div className="so-price">
+                      <span className="so-old">{formatPrice(orderPricing.value)}</span>
+                      <span className="so-new">{formatPrice(orderPack.price)}</span>
+                      <span className="so-save">Économie de {formatPrice(orderPricing.saving)}</span>
+                    </div>
+                    <dl className="so-rows">
+                      <div><dt>Paiement</dt><dd>Wave · Orange Money · Moov Money · Espèces</dd></div>
+                      <div><dt>Livraison</dt><dd>Partout en Côte d'Ivoire</dd></div>
+                    </dl>
+                    <div className="so-foot">Message prêt à envoyer ✓</div>
+                  </div>
                 )}
                 <span className="story-label">{s.label}</span>
               </div>

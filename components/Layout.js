@@ -2,22 +2,12 @@ import React, { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { MessageCircle } from 'lucide-react';
-import { BRAND, WHATSAPP_NUMBER, INSTAGRAM_URL, TIKTOK_URL } from '../lib/data';
+import { BRAND, WHATSAPP_NUMBER, FACEBOOK_URL } from '../lib/data';
 
-function InstagramIcon({ size = 20 }) {
+function FacebookIcon({ size = 20 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="3" y="3" width="18" height="18" rx="5" />
-      <circle cx="12" cy="12" r="4" />
-      <circle cx="17.5" cy="6.5" r="0.6" fill="currentColor" />
-    </svg>
-  );
-}
-
-function TikTokIcon({ size = 20 }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5" />
+      <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
     </svg>
   );
 }
@@ -98,21 +88,13 @@ function Footer() {
         Paiements acceptés : <strong>Wave · Orange Money · Moov Money · Espèces</strong>
       </div>
 
-      <div className="socials">
-        {INSTAGRAM_URL && (
-          <a className="social" href={INSTAGRAM_URL} target="_blank" rel="noreferrer" aria-label="Instagram">
-            <InstagramIcon />
+      {FACEBOOK_URL && (
+        <div className="socials">
+          <a className="social" href={FACEBOOK_URL} target="_blank" rel="noreferrer" aria-label="Facebook">
+            <FacebookIcon />
           </a>
-        )}
-        {TIKTOK_URL && (
-          <a className="social" href={TIKTOK_URL} target="_blank" rel="noreferrer" aria-label="TikTok">
-            <TikTokIcon />
-          </a>
-        )}
-        <a className="social" href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noreferrer" aria-label="WhatsApp">
-          <MessageCircle size={20} />
-        </a>
-      </div>
+        </div>
+      )}
 
       <p>
         <a className="footer-link" href="mailto:aydancosmetics444@gmail.com">aydancosmetics444@gmail.com</a>
