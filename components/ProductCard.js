@@ -1,5 +1,7 @@
 import React from 'react';
 import ProductImage from './ProductImage';
+import StockBadge from './StockBadge';
+import { useStock } from './StockProvider';
 import { formatPrice } from '../lib/data';
 
 const openOnKey = (e, fn) => {
@@ -10,9 +12,10 @@ const openOnKey = (e, fn) => {
 };
 
 export default function ProductCard({ product, index, onOpen }) {
+  const stock = useStock(product.id);
   const open = () => onOpen(product);
   return (
-    <article className="card glass" data-reveal>
+    <article className={`card glass ${stock === 0 ? 'card-soldout' : ''}`} data-reveal>
       <div
         className="photo"
         role="button"
@@ -38,6 +41,9 @@ export default function ProductCard({ product, index, onOpen }) {
           <button type="button" className="btn btn-outline btn-sm" onClick={open}>
             Voir le détail →
           </button>
+        </div>
+        <div className="stock-slot" aria-live="polite">
+          <StockBadge stock={stock} />
         </div>
       </div>
     </article>

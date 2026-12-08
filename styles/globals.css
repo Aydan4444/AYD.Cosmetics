@@ -445,3 +445,15 @@ main.page { padding-top: var(--nav-h); }
   .story-order { gap: 0.6rem; padding: 1rem 1.1rem; }
   .so-new { font-size: 1.6rem; }
 }
+
+/* ---------- Stock en direct (Google Sheets) ---------- */
+.stock { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.01em; padding: 0.28rem 0.7rem; border-radius: 999px; border: 1px solid transparent; line-height: 1.2; }
+.stock.ok { color: #15803d; background: rgba(34, 197, 94, 0.12); border-color: rgba(34, 197, 94, 0.35); }
+.stock.low { color: #a15c07; background: rgba(212, 175, 55, 0.18); border-color: rgba(212, 175, 55, 0.6); }
+.stock.out { color: #b91c1c; background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.4); }
+.stock-slot { margin-top: 0.8rem; min-height: 1.9rem; }
+.stock-slot.mdl-stock { margin: 0.2rem 0 0.7rem; min-height: 1.9rem; }
+.card.card-soldout .photo img { filter: grayscale(0.7); opacity: 0.75; }
+.btn.btn-disabled, .btn:disabled { background: #d9cfe9; color: #6b5a8a; cursor: not-allowed; box-shadow: none; transform: none; }
+.mdl-qty button:disabled { opacity: 0.4; cursor: not-allowed; }
+.mdl-pre-out { background: rgba(239, 68, 68, 0.08); color: #b91c1c; border-color: rgba(239, 68, 68, 0.3); }

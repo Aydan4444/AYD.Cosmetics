@@ -3,6 +3,8 @@ import { useRouter } from 'next/router';
 import gsap from 'gsap';
 import { X, MessageCircle } from 'lucide-react';
 import ProductImage from './ProductImage';
+import StockBadge from './StockBadge';
+import { useStock } from './StockProvider';
 import { BRAND, WHATSAPP_NUMBER, LAUNCH_LABEL, products, formatPrice, getShopMode } from '../lib/data';
 import { useIsoLayoutEffect, reducedMotion } from '../lib/motion';
 
@@ -101,11 +103,21 @@ export function ProductModal({ product, onClose }) {
   const [qty, setQty] = useState(1);
   const { overlayRef, cardRef, closeBtnRef, requestClose } = useModalBehavior(onClose);
   const goToWaitlist = useGoToWaitlist(requestClose);
+  const stock = useStock(product.id);
+  const soldOut = stock !== null && stock <= 0;
+  // La quantité ne peut jamais dépasser le stock disponible (20 maximum par commande)
+  const maxQty = stock !== null ? Math.max(1, Math.min(20, stock)) : 20;
   const mode = getShopMode();
   const reserve = mode === 'prelaunch';
   const total = product.price * qty;
   const volumeText = product.volume ? ` (${product.volume})` : '';
   const message = `Bonjour ${BRAND}, je souhaite ${reserve ? 'réserver' : 'commander'} : ${product.name}${volumeText} x${qty} — Total : ${formatPrice(total).replace(' F', '')} FCFA (hors livraison)`;
+  const restockMessage = `Bonjour ${BRAND}, prévenez-moi dès que ${product.name}${volumeText} est de nouveau disponible.`;
+
+  // Le stock peut se mettre à jour pendant que la fenêtre est ouverte
+  useEffect(() => {
+    if (qty > maxQty) setQty(maxQty);
+  }, [maxQty, qty]);
 
   const tabs = [
     ['benefits', 'Bienfaits'],
@@ -133,6 +145,9 @@ export function ProductModal({ product, onClose }) {
           <div className="mdl-meta">
             <span className="mdl-price">{formatPrice(product.price)}</span>
             {product.volume && <span className="mdl-vol">{product.volume}</span>}
+          </div>
+          <div className="stock-slot mdl-stock" aria-live="polite">
+            <StockBadge stock={stock} />
           </div>
           <p className="mdl-short">{product.shortBenefit}</p>
 
@@ -169,27 +184,47 @@ export function ProductModal({ product, onClose }) {
           </div>
 
           <div className="mdl-buy">
-            {reserve && (
-              <p className="mdl-pre">🔒 Les commandes ouvrent le {LAUNCH_LABEL}. Réservez dès maintenant ou laissez votre numéro pour être prévenu(e).</p>
+            {soldOut ? (
+              <>
+                <p className="mdl-pre mdl-pre-out">Ce produit est momentanément épuisé. Laissez-nous un message, nous vous prévenons dès son retour.</p>
+                <div className="mdl-actions">
+                  <button type="button" className="btn btn-disabled" disabled>
+                    Indisponible pour le moment
+                  </button>
+                  <a className="btn btn-gold" href={waUrl(restockMessage)} target="_blank" rel="noreferrer">
+                    <MessageCircle size={18} />
+                    Me prévenir du retour
+                  </a>
+                </div>
+              </>
+            ) : (
+              <>
+                {reserve && (
+                  <p className="mdl-pre">🔒 Les commandes ouvrent le {LAUNCH_LABEL}. Réservez dès maintenant ou laissez votre numéro pour être prévenu(e).</p>
+                )}
+                <div className="mdl-qtyrow">
+                  <span className="mdl-qtylabel">Quantité</span>
+                  <div className="mdl-qty">
+                    <button type="button" aria-label="Diminuer la quantité" disabled={qty <= 1} onClick={() => setQty((q) => Math.max(1, q - 1))}>−</button>
+                    <span aria-live="polite">{qty}</span>
+                    <button type="button" aria-label="Augmenter la quantité" disabled={qty >= maxQty} onClick={() => setQty((q) => Math.min(maxQty, q + 1))}>+</button>
+                  </div>
+                  <span className="mdl-total">Total : <strong>{formatPrice(total)}</strong></span>
+                </div>
+                {stock !== null && qty >= maxQty && stock <= 20 && (
+                  <p className="mdl-note" style={{ marginTop: 0, marginBottom: '0.7rem' }}>Quantité maximale atteinte : {stock} disponible{stock > 1 ? 's' : ''} en stock.</p>
+                )}
+                <div className="mdl-actions">
+                  {reserve && (
+                    <button type="button" className="btn btn-gold" onClick={goToWaitlist}>🔔 Me prévenir à l'ouverture</button>
+                  )}
+                  <a className="btn btn-wa" href={waUrl(message)} target="_blank" rel="noreferrer">
+                    <MessageCircle size={18} />
+                    {reserve ? 'Réserver sur WhatsApp' : 'Commander sur WhatsApp'}
+                  </a>
+                </div>
+              </>
             )}
-            <div className="mdl-qtyrow">
-              <span className="mdl-qtylabel">Quantité</span>
-              <div className="mdl-qty">
-                <button type="button" aria-label="Diminuer la quantité" onClick={() => setQty((q) => Math.max(1, q - 1))}>−</button>
-                <span aria-live="polite">{qty}</span>
-                <button type="button" aria-label="Augmenter la quantité" onClick={() => setQty((q) => Math.min(20, q + 1))}>+</button>
-              </div>
-              <span className="mdl-total">Total : <strong>{formatPrice(total)}</strong></span>
-            </div>
-            <div className="mdl-actions">
-              {reserve && (
-                <button type="button" className="btn btn-gold" onClick={goToWaitlist}>🔔 Me prévenir à l'ouverture</button>
-              )}
-              <a className="btn btn-wa" href={waUrl(message)} target="_blank" rel="noreferrer">
-                <MessageCircle size={18} />
-                {reserve ? 'Réserver sur WhatsApp' : 'Commander sur WhatsApp'}
-              </a>
-            </div>
           </div>
         </div>
       </div>

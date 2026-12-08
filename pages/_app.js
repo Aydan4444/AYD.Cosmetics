@@ -3,6 +3,7 @@ import Head from 'next/head';
 import '../styles/globals.css';
 import Layout from '../components/Layout';
 import MotionProvider from '../components/MotionProvider';
+import { StockProvider } from '../components/StockProvider';
 
 export default function App({ Component, pageProps }) {
   return (
@@ -17,11 +18,13 @@ export default function App({ Component, pageProps }) {
           rel="stylesheet"
         />
       </Head>
-      <MotionProvider>
-        <Layout>
-          <Component {...pageProps} />
-        </Layout>
-      </MotionProvider>
+      <StockProvider>
+        <MotionProvider>
+          <Layout>
+            <Component {...pageProps} />
+          </Layout>
+        </MotionProvider>
+      </StockProvider>
     </>
   );
 }
