@@ -1,8 +1,10 @@
 import React, { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { MessageCircle } from 'lucide-react';
+import { MessageCircle, ShoppingBag } from 'lucide-react';
 import { BRAND, WHATSAPP_NUMBER, FACEBOOK_URL } from '../lib/data';
+import { useCart } from './CartProvider';
+import CartUI from './CartDrawer';
 
 function FacebookIcon({ size = 20 }) {
   return (
@@ -18,10 +20,11 @@ const links = [
   { href: '/packs', label: 'Packs' },
 ];
 
-// Barre fixe en verre dépoli + barre de progression dorée au scroll
+// Barre fixe en verre dépoli + barre de progression dorée au scroll + icône panier
 function Navbar() {
   const router = useRouter();
   const barRef = useRef(null);
+  const { count, openCart } = useCart();
 
   useEffect(() => {
     let frame = null;
@@ -61,10 +64,21 @@ function Navbar() {
             ))}
           </ul>
         </nav>
-        <a className="nav-cta" href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noreferrer" aria-label="Écrire sur WhatsApp">
-          <MessageCircle size={16} />
-          <span>WhatsApp</span>
-        </a>
+        <div className="nav-actions">
+          <a className="nav-cta" href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noreferrer" aria-label="Écrire sur WhatsApp">
+            <MessageCircle size={16} />
+            <span>WhatsApp</span>
+          </a>
+          <button
+            type="button"
+            className="nav-cart"
+            onClick={openCart}
+            aria-label={count > 0 ? `Ouvrir le panier, ${count} article${count > 1 ? 's' : ''}` : 'Ouvrir le panier'}
+          >
+            <ShoppingBag size={20} />
+            {count > 0 && <span className="nav-cart-badge" key={count}>{count > 99 ? '99+' : count}</span>}
+          </button>
+        </div>
       </div>
       <div className="nav-progress" ref={barRef} aria-hidden="true" />
     </header>
@@ -126,6 +140,7 @@ export default function Layout({ children }) {
       >
         <MessageCircle size={28} />
       </a>
+      <CartUI />
     </>
   );
 }

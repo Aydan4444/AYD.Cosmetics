@@ -15,6 +15,7 @@ import ProductCard from '../components/ProductCard';
 import PackCard from '../components/PackCard';
 import Waitlist from '../components/Waitlist';
 import Faq from '../components/Faq';
+import Diagnostic from '../components/Diagnostic';
 import { ProductModal, PackModal } from '../components/Modals';
 
 const marqueeItems = [
@@ -174,6 +175,7 @@ export default function Home() {
             <div className="hero-actions" data-hero>
               <Link href="/produits" className="btn btn-gold">Découvrir nos produits</Link>
               <Link href="/packs" className="btn btn-ghost">Voir les packs</Link>
+              <a href="#diagnostic" className="btn btn-ghost">Trouver mon soin</a>
             </div>
           </div>
 
@@ -303,10 +305,21 @@ export default function Home() {
         </div>
       </section>
 
+      {/* ---------- Mini-diagnostic ---------- */}
+      <section className="section container" id="diagnostic">
+        <SectionHead
+          num="03"
+          label="Diagnostic"
+          title="Quelle huile choisir ?"
+          intro="Répondez à 3 questions rapides : nous vous recommandons le soin idéal de notre catalogue."
+        />
+        <Diagnostic />
+      </section>
+
       {/* ---------- Produits ---------- */}
       <section className="section container" id="produits">
         <SectionHead
-          num="03"
+          num="04"
           label="Sélection"
           title="Nos soins favoris"
           intro="Huiles naturelles et soins pour vos cheveux et votre peau. Cliquez sur un produit pour voir les détails."
@@ -321,7 +334,7 @@ export default function Home() {
       </section>
 
       {/* ---------- FAQ ---------- */}
-      <Faq num="04" />
+      <Faq num="05" />
 
       {/* ---------- Appel à l'action ---------- */}
       <section className="section container">

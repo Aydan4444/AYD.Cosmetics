@@ -1,5 +1,6 @@
 import React from 'react';
 import ProductImage from './ProductImage';
+import AddToCartButton from './AddToCartButton';
 import { products, formatPrice } from '../lib/data';
 
 export default function PackCard({ pack, index, onOpen }) {
@@ -7,6 +8,7 @@ export default function PackCard({ pack, index, onOpen }) {
   const value = included.reduce((sum, p) => sum + p.price, 0);
   const saving = value - pack.price;
   const open = () => onOpen(pack);
+  const stop = (e) => e.stopPropagation();
 
   return (
     <article
@@ -41,6 +43,9 @@ export default function PackCard({ pack, index, onOpen }) {
         <div>
           {saving > 0 && <span className="pack-old">{formatPrice(value)}</span>}
           <span className="price">{formatPrice(pack.price)}</span>
+        </div>
+        <div onClick={stop} onKeyDown={stop}>
+          <AddToCartButton type="pack" id={pack.id} label="Ajouter" className="btn btn-violet btn-sm" />
         </div>
       </div>
     </article>

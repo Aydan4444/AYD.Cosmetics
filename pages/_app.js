@@ -1,9 +1,11 @@
 import React from 'react';
 import Head from 'next/head';
 import '../styles/globals.css';
+import '../styles/cart.css';
 import Layout from '../components/Layout';
 import MotionProvider from '../components/MotionProvider';
 import { StockProvider } from '../components/StockProvider';
+import { CartProvider } from '../components/CartProvider';
 
 export default function App({ Component, pageProps }) {
   return (
@@ -19,11 +21,13 @@ export default function App({ Component, pageProps }) {
         />
       </Head>
       <StockProvider>
-        <MotionProvider>
-          <Layout>
-            <Component {...pageProps} />
-          </Layout>
-        </MotionProvider>
+        <CartProvider>
+          <MotionProvider>
+            <Layout>
+              <Component {...pageProps} />
+            </Layout>
+          </MotionProvider>
+        </CartProvider>
       </StockProvider>
     </>
   );

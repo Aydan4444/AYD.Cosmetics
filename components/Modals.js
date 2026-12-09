@@ -4,6 +4,7 @@ import gsap from 'gsap';
 import { X, MessageCircle } from 'lucide-react';
 import ProductImage from './ProductImage';
 import StockBadge from './StockBadge';
+import AddToCartButton from './AddToCartButton';
 import { useStock } from './StockProvider';
 import { BRAND, WHATSAPP_NUMBER, LAUNCH_LABEL, products, formatPrice, getShopMode } from '../lib/data';
 import { useIsoLayoutEffect, reducedMotion } from '../lib/motion';
@@ -96,7 +97,7 @@ const waUrl = (message) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURICom
 const note = 'Faites un test sur une petite zone avant la première utilisation. Ne remplace pas un avis médical.';
 
 // ---------------------------------------------------------------------------
-// Fenêtre produit : onglets Bienfaits / Ingrédients / Utilisation, quantité, WhatsApp pré-rempli
+// Fenêtre produit : onglets Bienfaits / Ingrédients / Utilisation, quantité, panier, WhatsApp pré-rempli
 // ---------------------------------------------------------------------------
 export function ProductModal({ product, onClose }) {
   const [tab, setTab] = useState('benefits');
@@ -215,6 +216,7 @@ export function ProductModal({ product, onClose }) {
                   <p className="mdl-note" style={{ marginTop: 0, marginBottom: '0.7rem' }}>Quantité maximale atteinte : {stock} disponible{stock > 1 ? 's' : ''} en stock.</p>
                 )}
                 <div className="mdl-actions">
+                  <AddToCartButton type="product" id={product.id} qty={qty} className="btn btn-violet" />
                   {reserve && (
                     <button type="button" className="btn btn-gold" onClick={goToWaitlist}>🔔 Me prévenir à l'ouverture</button>
                   )}
@@ -233,7 +235,7 @@ export function ProductModal({ product, onClose }) {
 }
 
 // ---------------------------------------------------------------------------
-// Fenêtre pack : économie, prix barré/promo, soins inclus, routine, WhatsApp pré-rempli
+// Fenêtre pack : économie, prix barré/promo, soins inclus, routine, panier, WhatsApp pré-rempli
 // ---------------------------------------------------------------------------
 export function PackModal({ pack, onClose }) {
   const { overlayRef, cardRef, closeBtnRef, requestClose } = useModalBehavior(onClose);
@@ -295,6 +297,7 @@ export function PackModal({ pack, onClose }) {
               <p className="mdl-pre">🔒 Les commandes ouvrent le {LAUNCH_LABEL}. Réservez dès maintenant ou laissez votre numéro pour être prévenu(e).</p>
             )}
             <div className="mdl-actions">
+              <AddToCartButton type="pack" id={pack.id} className="btn btn-violet" />
               {reserve && (
                 <button type="button" className="btn btn-gold" onClick={goToWaitlist}>🔔 Me prévenir à l'ouverture</button>
               )}

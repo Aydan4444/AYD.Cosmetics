@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { MessageCircle } from 'lucide-react';
 import ProductImage from './ProductImage';
+import AddToCartButton from './AddToCartButton';
 import { BRAND, WHATSAPP_NUMBER, formatPrice, getPackPricing, getShopMode } from '../lib/data';
 
 // Présentation détaillée d'un pack : flacons inclus, économie, routine Matin / Soir,
-// quantité et réservation WhatsApp pré-remplie.
+// quantité, ajout au panier et réservation WhatsApp pré-remplie.
 export default function PackShowcase({ pack, index, onOpen }) {
   const [qty, setQty] = useState(1);
   const [reserve, setReserve] = useState(true);
@@ -74,6 +75,7 @@ export default function PackShowcase({ pack, index, onOpen }) {
             <span className="mdl-total">Total : <strong>{formatPrice(total)}</strong></span>
           </div>
           <div className="ps-actions">
+            <AddToCartButton type="pack" id={pack.id} qty={qty} className="btn btn-violet" />
             <a className="btn btn-wa" href={waHref} target="_blank" rel="noreferrer">
               <MessageCircle size={18} />
               {reserve ? 'Réserver ce pack sur WhatsApp' : 'Commander ce pack sur WhatsApp'}

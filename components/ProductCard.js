@@ -1,6 +1,7 @@
 import React from 'react';
 import ProductImage from './ProductImage';
 import StockBadge from './StockBadge';
+import AddToCartButton from './AddToCartButton';
 import { useStock } from './StockProvider';
 import { formatPrice } from '../lib/data';
 
@@ -41,6 +42,9 @@ export default function ProductCard({ product, index, onOpen }) {
           <button type="button" className="btn btn-outline btn-sm" onClick={open}>
             Voir le détail →
           </button>
+        </div>
+        <div className="card-actions">
+          <AddToCartButton type="product" id={product.id} className="btn btn-violet btn-sm" />
         </div>
         <div className="stock-slot" aria-live="polite">
           <StockBadge stock={stock} />
