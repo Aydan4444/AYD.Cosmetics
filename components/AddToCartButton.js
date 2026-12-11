@@ -38,7 +38,7 @@ export default function AddToCartButton({ type = 'product', id, qty = 1, classNa
   if (maxed) {
     return (
       <button type="button" className="btn btn-disabled" disabled>
-        Maximum atteint ({inCart} au panier)
+        Quantité maximale atteinte
       </button>
     );
   }

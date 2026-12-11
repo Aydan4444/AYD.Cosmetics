@@ -179,7 +179,7 @@ export function CartProvider({ children }) {
     });
     if (changed) {
       commit(next);
-      setNotice('Le stock a changé : certaines quantités de votre panier ont été ajustées.');
+      setNotice('La disponibilité a changé : certaines quantités de votre panier ont été ajustées.');
     }
   }, [stockMap, hydrated, commit]);
 
@@ -205,7 +205,7 @@ export function CartProvider({ children }) {
         : [...current, { type, id, qty: add }];
       commit(next);
       if (add < wanted) {
-        showToast(`Stock limité : ${add} ajouté${add > 1 ? 's' : ''} au panier.`, 'warn');
+        showToast('Quantité maximale atteinte : ajout limité à la disponibilité.', 'warn');
       } else {
         showToast(`✓ Ajouté au panier : ${nameOf(type, id)}`, 'ok');
       }
@@ -226,7 +226,7 @@ export function CartProvider({ children }) {
       const room = Math.max(0, Math.min(MAX_QTY_PER_LINE - existing.qty, remainingFor(type, id, current, stockRef.current)));
       const target = Math.min(qty, existing.qty + room);
       if (target === existing.qty) {
-        if (qty > existing.qty) showToast('Stock maximum atteint pour cet article.', 'warn');
+        if (qty > existing.qty) showToast('Quantité maximale atteinte pour cet article.', 'warn');
         return;
       }
       commit(current.map((it) => (it === existing ? { ...it, qty: target } : it)));
@@ -259,7 +259,7 @@ export function CartProvider({ children }) {
   const getRemaining = useCallback((type, id) => remainingFor(type, id, items, stockMap), [items, stockMap]);
   const getStockLimit = useCallback((type, id) => stockLimitFor(type, id, stockMap), [stockMap]);
 
-  // Lignes enrichies (nom, prix, quantité maximale autorisée par le stock)
+  // Lignes enrichies (nom, prix, quantité maximale autorisée par le stock : usage interne, jamais affichée)
   const lines = useMemo(() => {
     const out = [];
     items.forEach((it) => {

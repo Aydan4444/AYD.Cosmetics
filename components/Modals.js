@@ -102,11 +102,12 @@ const note = 'Faites un test sur une petite zone avant la première utilisation.
 export function ProductModal({ product, onClose }) {
   const [tab, setTab] = useState('benefits');
   const [qty, setQty] = useState(1);
+  const [limitHit, setLimitHit] = useState(false);
   const { overlayRef, cardRef, closeBtnRef, requestClose } = useModalBehavior(onClose);
   const goToWaitlist = useGoToWaitlist(requestClose);
   const stock = useStock(product.id);
   const soldOut = stock !== null && stock <= 0;
-  // La quantité ne peut jamais dépasser le stock disponible (20 maximum par commande)
+  // La quantité ne peut jamais dépasser le stock réel (20 maximum par commande). Le chiffre n'est jamais affiché.
   const maxQty = stock !== null ? Math.max(1, Math.min(20, stock)) : 20;
   const mode = getShopMode();
   const reserve = mode === 'prelaunch';
@@ -119,6 +120,19 @@ export function ProductModal({ product, onClose }) {
   useEffect(() => {
     if (qty > maxQty) setQty(maxQty);
   }, [maxQty, qty]);
+
+  // Le message disparaît dès que la quantité repasse sous la limite
+  useEffect(() => {
+    if (qty < maxQty) setLimitHit(false);
+  }, [qty, maxQty]);
+
+  const increase = () => {
+    if (qty >= maxQty) {
+      setLimitHit(true);
+      return;
+    }
+    setQty(qty + 1);
+  };
 
   const tabs = [
     ['benefits', 'Bienfaits'],
@@ -208,12 +222,20 @@ export function ProductModal({ product, onClose }) {
                   <div className="mdl-qty">
                     <button type="button" aria-label="Diminuer la quantité" disabled={qty <= 1} onClick={() => setQty((q) => Math.max(1, q - 1))}>−</button>
                     <span aria-live="polite">{qty}</span>
-                    <button type="button" aria-label="Augmenter la quantité" disabled={qty >= maxQty} onClick={() => setQty((q) => Math.min(maxQty, q + 1))}>+</button>
+                    <button
+                      type="button"
+                      aria-label="Augmenter la quantité"
+                      aria-disabled={qty >= maxQty}
+                      style={qty >= maxQty ? { opacity: 0.4 } : undefined}
+                      onClick={increase}
+                    >
+                      +
+                    </button>
                   </div>
                   <span className="mdl-total">Total : <strong>{formatPrice(total)}</strong></span>
                 </div>
-                {stock !== null && qty >= maxQty && stock <= 20 && (
-                  <p className="mdl-note" style={{ marginTop: 0, marginBottom: '0.7rem' }}>Quantité maximale atteinte : {stock} disponible{stock > 1 ? 's' : ''} en stock.</p>
+                {limitHit && qty >= maxQty && (
+                  <p className="mdl-note" role="status" style={{ marginTop: 0, marginBottom: '0.7rem' }}>Quantité maximale atteinte.</p>
                 )}
                 <div className="mdl-actions">
                   <AddToCartButton type="product" id={product.id} qty={qty} className="btn btn-violet" />

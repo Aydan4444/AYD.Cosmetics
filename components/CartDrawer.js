@@ -5,7 +5,7 @@ import { X, ShoppingBag, Trash2, MessageCircle } from 'lucide-react';
 import ProductImage from './ProductImage';
 import { useCart } from './CartProvider';
 import { WHATSAPP_NUMBER, LAUNCH_LABEL, formatPrice, getShopMode } from '../lib/data';
-import { deliveryZones } from '../lib/config';
+import { deliveryZones, MAX_QTY_PER_LINE } from '../lib/config';
 import { buildOrderMessage } from '../lib/cart-utils';
 import { useIsoLayoutEffect, reducedMotion } from '../lib/motion';
 
@@ -118,34 +118,45 @@ function CartDrawer() {
               )}
 
               <ul className="cart-lines">
-                {lines.map((l) => (
-                  <li className="cart-line" key={l.key}>
-                    <div className="cart-thumb photo">
-                      <ProductImage product={l.thumbs[0]} />
-                      {l.type === 'pack' && <span className="cart-pack-tag">Pack</span>}
-                    </div>
-                    <div className="cart-line-main">
-                      <div className="cart-line-top">
-                        <div>
-                          <strong className="cart-line-name">{l.name}</strong>
-                          {l.detail && <span className="cart-line-detail">{l.detail}</span>}
-                        </div>
-                        <button type="button" className="cart-remove" onClick={() => removeItem(l.type, l.id)} aria-label={`Retirer ${l.name} du panier`}>
-                          <Trash2 size={17} />
-                        </button>
+                {lines.map((l) => {
+                  const atMax = l.qty >= l.max;
+                  return (
+                    <li className="cart-line" key={l.key}>
+                      <div className="cart-thumb photo">
+                        <ProductImage product={l.thumbs[0]} />
+                        {l.type === 'pack' && <span className="cart-pack-tag">Pack</span>}
                       </div>
-                      <div className="cart-line-bottom">
-                        <div className="mdl-qty">
-                          <button type="button" aria-label={`Diminuer la quantité de ${l.name}`} onClick={() => updateQty(l.type, l.id, l.qty - 1)}>−</button>
-                          <span aria-live="polite">{l.qty}</span>
-                          <button type="button" aria-label={`Augmenter la quantité de ${l.name}`} disabled={l.qty >= l.max} onClick={() => updateQty(l.type, l.id, l.qty + 1)}>+</button>
+                      <div className="cart-line-main">
+                        <div className="cart-line-top">
+                          <div>
+                            <strong className="cart-line-name">{l.name}</strong>
+                            {l.detail && <span className="cart-line-detail">{l.detail}</span>}
+                          </div>
+                          <button type="button" className="cart-remove" onClick={() => removeItem(l.type, l.id)} aria-label={`Retirer ${l.name} du panier`}>
+                            <Trash2 size={17} />
+                          </button>
                         </div>
-                        <span className="cart-line-price">{formatPrice(l.unitPrice * l.qty)}</span>
+                        <div className="cart-line-bottom">
+                          <div className="mdl-qty">
+                            <button type="button" aria-label={`Diminuer la quantité de ${l.name}`} onClick={() => updateQty(l.type, l.id, l.qty - 1)}>−</button>
+                            <span aria-live="polite">{l.qty}</span>
+                            <button
+                              type="button"
+                              aria-label={`Augmenter la quantité de ${l.name}`}
+                              aria-disabled={atMax}
+                              style={atMax ? { opacity: 0.4 } : undefined}
+                              onClick={() => updateQty(l.type, l.id, l.qty + 1)}
+                            >
+                              +
+                            </button>
+                          </div>
+                          <span className="cart-line-price">{formatPrice(l.unitPrice * l.qty)}</span>
+                        </div>
+                        {atMax && l.max < MAX_QTY_PER_LINE && <span className="cart-line-limit">Quantité maximale atteinte</span>}
                       </div>
-                      {l.qty >= l.max && l.max < 20 && <span className="cart-line-limit">Stock maximum atteint</span>}
-                    </div>
-                  </li>
-                ))}
+                    </li>
+                  );
+                })}
               </ul>
 
               <div className="cart-zone">
